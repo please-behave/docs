@@ -23,7 +23,7 @@ exits. The ledger starts after the migration succeeds. PostgreSQL and the
 ledger are reachable only on the private Compose network.
 
 - The gateway uses the first published port, `http://127.0.0.1:8080`. It
-  accepts attestations at `POST /v0/attestations` and serves health and
+  accepts attestations at `POST /v1/attestations` and serves health and
   readiness checks at `GET /healthz` and `GET /readyz`. Unrecognized paths,
   including `/`, return `404 Not Found`. The gateway associates the SHA-256
   hash of the example key with the sender `example-ci`.

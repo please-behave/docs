@@ -80,7 +80,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 from uuid import UUID
 
 commit, *compose = sys.argv[1:]
-path = "/v0/attestations"
+path = "/v1/attestations"
 gateway = "http://127.0.0.1:8080"
 latest = path + "/latest"
 opener = build_opener(ProxyHandler({}))
