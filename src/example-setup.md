@@ -102,7 +102,7 @@ PostgreSQL container, which shares the ledger's private network.
 
 ```sh
 cd "$compose_dir"
-docker compose exec -T postgres wget -qO- http://ledger:8080/v0/attestations/latest
+docker compose exec -T postgres wget -qO- http://ledger:8080/v1/attestations/latest
 ```
 
 Find the summary for `git.example.org/team/compose-example`. Its `sender` is
@@ -110,7 +110,7 @@ Find the summary for `git.example.org/team/compose-example`. Its `sender` is
 full attestation, including the `repository-readme` result.
 
 ```sh
-docker compose exec -T postgres wget -qO- http://ledger:8080/v0/attestations/ATTESTATION_ID
+docker compose exec -T postgres wget -qO- http://ledger:8080/v1/attestations/ATTESTATION_ID
 ```
 
 ## Optional GitHub sign-in

@@ -120,7 +120,7 @@ for attempt in range(10):
         time.sleep(1)
 
 assert initial == [], f"Expected an empty ledger, got {initial!r}"
-overview_path = "/v0/repositories/overview"
+overview_path = "/v1/repositories/overview"
 assert read_ledger(overview_path)["repositories"] == [], "Expected an empty repository overview"
 collector_logs = subprocess.check_output(
     [*compose, "logs", "--no-color", "github-collector"], text=True, timeout=10,
