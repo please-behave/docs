@@ -42,7 +42,7 @@ The gateway assigns ownership using the authenticated sender. With GitHub OIDC,
 the owner is the normalized lowercase repository identity. With an API key, it
 is the key label. Use the same owner when reporting deployments to the target.
 See the CLI's [project configuration contract](https://github.com/please-behave/cli/blob/main/why/contracts/configuration/project.md#deployment-targets),
-its [registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/report/registration.md#deployment-targets)
+its [registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/registration.md#deployment-targets)
 and the [ledger registration contract](https://github.com/please-behave/ledger/blob/main/why/contracts/ingest/target-registration.md).
 
 ## Report a deployment from the CLI

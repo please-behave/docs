@@ -55,7 +55,7 @@ version for the change, commit it and rerun CI. A conflict fails the command.
 The digest covers the rule identity, version, kind, declared name, description
 and full parsed knowledge document. For reviews it also covers the effective
 `blocking` value and the prompt. See the
-[CLI registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/report/registration.md)
+[CLI registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/registration.md)
 for the complete input and failure behavior.
 
 ### Rule Set outcomes
@@ -78,7 +78,7 @@ version, commit the correction and rerun CI.
 
 The command exits with status `2` for a conflict, member failure, invalid local
 input or receipt, gateway rejection, or transport failure. See the
-[CLI Rule Set registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/report/registration.md#rule-sets).
+[CLI Rule Set registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/registration.md#rule-sets).
 
 With CLI v0.25.0 or later, the same `please register` command also
 [registers deployment targets](recording-deployments.md#declare-and-register-a-target)
