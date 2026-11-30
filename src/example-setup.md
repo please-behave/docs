@@ -3,7 +3,7 @@
 Run the gateway, ledger, cockpit, and PostgreSQL locally, then publish a CLI
 attestation and read it back from the ledger. You need Docker with the
 `docker compose` plugin, Git, and [Please Behave CLI](https://github.com/please-behave/cli/releases)
-0.20.0 or later on your `PATH`. The first startup downloads images. The
+2.0.0 or later on your `PATH`. The first startup downloads images. The
 publish and read steps use the local stack and synthetic credentials.
 The [optional GitHub collector](#optional-github-collector) adds repository
 inventory and observed heads when you supply a read-only GitHub token.
