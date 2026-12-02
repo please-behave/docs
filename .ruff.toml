@@ -1,0 +1,14 @@
+line-length = 140
+
+[lint]
+select = ["ALL"]
+ignore = [
+  # Always: every repository carries these.
+  "D",       # Require docstrings where they convey information the code cannot express.
+  "COM812",  # Ruff's formatter owns trailing comma placement.
+  "ISC001",  # Ruff's formatter can join string literals when it collapses lines.
+  "CPY001",  # The license lives in LICENSE, not in file headers.
+  # Scripts: standalone programs that print their result and call trusted tools.
+  "INP001",  # The adapter example is a standalone script, not an importable package.
+  "T201",    # The adapter example reports on stderr by design.
+]

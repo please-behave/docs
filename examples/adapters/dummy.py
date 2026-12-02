@@ -6,9 +6,12 @@ with the request protocol_version (1), a one-line reason and findings. Any other
 
 import json
 import sys
+from typing import cast
 
-request = json.load(sys.stdin)
-if type(request.get("protocol_version")) is not int or request["protocol_version"] != 1:
-    raise SystemExit("Unsupported adapter protocol")
+request = cast("dict[str, object]", json.load(sys.stdin))
+version = request.get("protocol_version")
+if type(version) is not int or version != 1:
+    message = "Unsupported adapter protocol"
+    raise SystemExit(message)
 print("Dummy adapter performs no AI assessment", file=sys.stderr)
 sys.exit(2)
