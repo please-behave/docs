@@ -7,6 +7,8 @@ services:
       POSTGRES_DB: ledger
       POSTGRES_USER: ledger
       POSTGRES_PASSWORD: example-password
+      # Keep the existing volume layout when the image default changes in PostgreSQL 18+.
+      PGDATA: /var/lib/postgresql/data
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:

@@ -22,6 +22,11 @@ Once PostgreSQL is ready, the `migrate` container applies the schema and
 exits. The ledger starts after the migration succeeds. PostgreSQL and the
 ledger are reachable only on the private Compose network.
 
+PostgreSQL stores its data in the `postgres-data` volume. Before switching
+PostgreSQL major versions, migrate any data you want to keep. If the example
+data is disposable, [remove the volume](#stop-the-stack) before restarting
+with the new version.
+
 - The gateway uses the first published port, `http://127.0.0.1:8080`. It
   accepts attestations at `POST /v1/attestations` and serves health and
   readiness checks at `GET /healthz` and `GET /readyz`. Unrecognized paths,
