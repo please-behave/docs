@@ -37,7 +37,7 @@ services:
     networks: [private]
 
   gateway:
-    image: ghcr.io/please-behave/gateway:v0.9.1@sha256:9f87a24da39953a083ade7654c8b81ee4e0265e16dd5658cc70a2dc7d94ffc60
+    image: ghcr.io/please-behave/gateway:v0.10.0@sha256:a497c1954e7a10c734c28a5a374e24e36a2e89c26d3e2ad3ac85f583ece13208
     environment:
       GATEWAY_LEDGER_URL: http://ledger:8080
       GATEWAY_API_KEYS: example-ci:a46ef5f29b4b12ebe796f40df65647d444d859035d6bc8200828834c4d795e54
