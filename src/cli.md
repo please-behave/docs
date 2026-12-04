@@ -21,11 +21,18 @@ key_env = "PLEASE_GATEWAY_KEY"
 ```
 
 Supply the bearer key issued by the gateway operator in that environment
-variable when you publish. Keep the key out of the TOML file and version
-control. The CLI derives the repository identity from the host and path of
-the network Git remote named `origin`. If you use a local remote or want to
-set the identity explicitly, add `repository = "git.example.org/team/project"`
-to the same table.
+variable. See [Publish settings](configuration.md#publish-settings) to set
+the repository identity or enable [reporting from Git hooks](git-hooks.md#report-hook-runs).
+
+Set `PLEASE_GATEWAY_URL` to the gateway origin for hook delivery or as the
+default for `please publish`. With `please publish`, `--gateway-url` takes
+precedence. Use an HTTP or HTTPS origin, and HTTPS for a remote gateway. The
+origin may have a port and a trailing slash. Credentials, queries, fragments,
+and paths other than `/` are invalid.
+
+Set `PLEASE_AGENT` to include an agent in each attestation. The CLI copies
+the value as supplied if it contains 1 to 256 Unicode characters without NUL
+characters and omits the field otherwise.
 
 ### Authenticate with GitHub OIDC
 
@@ -42,28 +49,24 @@ permission, `please publish` and `please register` obtain a token from GitHub
 Actions without a stored API key. The gateway operator must allow the
 workflow's repository and configure the exact audience. For
 `--gateway-url https://gateway.example.org:8443/`, the audience is
-`https://gateway.example.org:8443`. With GitHub OIDC, the CLI lowercases the whole repository identity, so
-`Owner/Project` is sent as `github.com/owner/project`, matching the sender the
-gateway derives. The gateway rejects a `publish.repository` override that
-differs from the workflow's repository.
+`https://gateway.example.org:8443`. The gateway requires the attestation's
+[normalized repository identity](gateway.md#check-ingest-and-readiness) to
+match the workflow's repository.
 
 ## Publish a report
 
-From the Git working-tree root, run your rules and pass the gateway origin
-with `--gateway-url`, which is required on every call. Use an HTTP or HTTPS
-origin, and HTTPS for a remote gateway. It may have a port and a trailing
-slash, but no credentials, query, fragment, or other path. Remove any existing
-`gateway_url` entry from `[publish]` when upgrading to CLI 0.20.0.
+From the Git working-tree root, run your rules and publish the saved report.
 
 ```sh
-please run --at pre-push
+please run --at check
 please publish --gateway-url https://gateway.example.org
 ```
 
-The newest saved report must have a saved Git commit and still be
-`CURRENT` according to `please status`. A change to the configured
-publishing settings requires a fresh run. A current report with a `FAIL` or
-`ERROR` verdict is also eligible for delivery.
+The newest saved report must still be `CURRENT` according to `please status`.
+Reports from `pre-commit` and `commit-msg` can be published without a saved
+Git commit. All other reports require one. A current report with a `FAIL`
+or `ERROR` verdict is also eligible for delivery. Explicitly publishing an
+eligible report after automatic delivery creates another attestation.
 
 The gateway receives only the summary described in
 [Evidence and its limits](overview.md#evidence-and-its-limits); captured

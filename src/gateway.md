@@ -26,6 +26,13 @@ key, then remove the old entry from all instances.
 
 ## Check ingest and readiness
 
+An attestation may include a commit and an agent. If its execution points
+include `check`, the commit is required. The gateway lowercases the repository
+identity, including the host, owner, and name, for both API-key and GitHub OIDC
+authentication. New attestations for the same repository use that identity
+with either method. Previously stored attestations retain their original
+identities and can appear under a separate repository if their case differs.
+
 The gateway returns `201 Created` and the attestation ID after the ledger
 confirms creation. See the [ingest contract](https://github.com/please-behave/gateway/blob/main/why/contracts/ingest/attestation.md)
 for the request format and error responses.

@@ -46,6 +46,20 @@ A check must not run Please Behave again in the same repository. A guard blocks
 nested runs and synchronization before anything is written. Checks may run
 Please Behave in other repositories.
 
+## Report hook runs
+
+When a hook's execution point is listed in
+[`publish.run_at`](configuration.md#publish-settings), the hook's `please run`
+attempts to send an attestation from that run before it exits, even if the run
+fails. No separate command is needed. The CLI omits the commit at `pre-commit`
+and `commit-msg` because Git is still creating it. At `pre-push` it uses the
+commit saved in the report.
+
+Set the [gateway origin and credentials](cli.md#configure-publication) in the
+environment that runs Git. A missing gateway origin or key, a rejected
+request, or an unreachable gateway produces a warning and leaves the run's
+exit status unchanged. Each delivery request has a three-second timeout.
+
 ## Ownership and conflicts
 
 Managed hooks are delimited by `# BEGIN PLEASE MANAGED` and

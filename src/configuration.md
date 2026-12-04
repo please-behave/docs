@@ -608,6 +608,7 @@ optional `[publish]` table to `.please/config.toml`.
 [publish]
 auth = "api-key"
 key_env = "PLEASE_GATEWAY_KEY"
+run_at = ["pre-commit", "commit-msg", "pre-push"]
 # repository = "git.example.org/team/project"
 ```
 
@@ -616,15 +617,18 @@ key_env = "PLEASE_GATEWAY_KEY"
 key itself out of the file. With `"github-oidc"`, omit `key_env` and grant the
 GitHub Actions workflow or job `id-token: write`.
 
+`run_at` defaults to an empty list and accepts only `pre-commit`, `commit-msg`,
+and `pre-push`. See [Report hook runs](git-hooks.md#report-hook-runs) for
+automatic delivery. Listing `check` or a project-defined execution point
+is a configuration error. Use `please publish` to deliver reports from
+those points.
+
 `repository` sets the repository identity explicitly. Without it, the
 identity is derived from the `origin` remote, so `git@git.example.org:team/project.git`
 becomes `git.example.org/team/project`. Set it if you have no network `origin`.
-For GitHub OIDC, the CLI lowercases the whole identity. The gateway rejects an
-identity that differs from the workflow's repository, including a conflicting
-`repository` override. With an API key, the identity keeps its case.
-The gateway address is given with `--gateway-url` and has no setting. Run again after
-you change these fields so that the report reflects the current files. The
-[CLI chapter](cli.md#configure-publication) describes publishing.
+Run again after you change these fields so that the report reflects the
+current files. See [Configure publication](cli.md#configure-publication)
+for the gateway origin and environment variables.
 
 ## Reports
 

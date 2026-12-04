@@ -54,11 +54,13 @@ excluded from the overview.
 | **Overdue** | The grace period has elapsed. | Warning until the final step, then Failed |
 
 For a known state, a **FAIL** or **ERROR** verdict makes the repository's
-health **Failed**. The verdict comes from the newest attestation that
-includes `check`. A repository can show **Warning** alongside a **PASS**
-verdict when the passing check was reported for an earlier commit and the
-observed head is overdue. The ledger configures the grace period, overdue
-steps, and sync staleness.
+health **Failed**. Only attestations that include `check` count toward
+repository status, commit evidence, and Rule Set completeness. The newest
+such attestation supplies the dashboard verdict. Other execution points
+appear in attestation histories for information. A repository can show
+**Warning** alongside a **PASS** verdict when the passing check was reported
+for an earlier commit and the observed head is overdue. The ledger
+configures the grace period, overdue steps, and sync staleness.
 See the [ledger repository overview contract](https://github.com/please-behave/ledger/blob/main/why/contracts/read/repository-overview.md#heartbeat-and-status).
 
 ### Needs attention
@@ -106,6 +108,11 @@ keeps the last entries it received for that kind and identifies the affected
 kind.
 
 ## View the reported evidence
+
+**Recent activity**, the repository page, and the **Attestations** tab show
+each listed attestation's execution points, sender, and **Agent (as reported)**
+when supplied. An attestation without a commit has an empty commit cell in
+the tables and still shows its rule results on the detail page.
 
 The dashboard and **Attestations** tab refresh while the browser tab is
 visible. The default interval is five minutes. Use **Refresh interval** to
