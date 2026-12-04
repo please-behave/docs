@@ -618,10 +618,12 @@ key itself out of the file. With `"github-oidc"`, omit `key_env` and grant the
 GitHub Actions workflow or job `id-token: write`.
 
 `run_at` defaults to an empty list and accepts only `pre-commit`, `commit-msg`,
-and `pre-push`. See [Report hook runs](git-hooks.md#report-hook-runs) for
-automatic delivery. Listing `check` or a project-defined execution point
-is a configuration error. Use `please publish` to deliver reports from
-those points.
+and `pre-push` for [automatic attestation delivery](git-hooks.md#report-hook-runs).
+With a CLI that supports commit links, selecting `pre-commit` or `commit-msg`
+also enables [commit linking](git-hooks.md#link-hook-runs-to-a-commit) when
+you run `please sync`. `post-commit` only reports links and has no execution
+point. Use `please publish` to deliver reports from `check` or project-defined
+execution points.
 
 `repository` sets the repository identity explicitly. Without it, the
 identity is derived from the `origin` remote, so `git@git.example.org:team/project.git`

@@ -66,7 +66,9 @@ The newest saved report must still be `CURRENT` according to `please status`.
 Reports from `pre-commit` and `commit-msg` can be published without a saved
 Git commit. All other reports require one. A current report with a `FAIL`
 or `ERROR` verdict is also eligible for delivery. Explicitly publishing an
-eligible report after automatic delivery creates another attestation.
+eligible report after automatic delivery creates a separate attestation without
+the hook's `run_id`. See [Link hook runs to a commit](git-hooks.md#link-hook-runs-to-a-commit)
+for the association that automatic hook reporting provides.
 
 The gateway receives only the summary described in
 [Evidence and its limits](overview.md#evidence-and-its-limits); captured

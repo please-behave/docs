@@ -1,17 +1,17 @@
 # Git hooks
 
-Git hooks are optional. Please Behave supports three: `pre-commit`,
-`commit-msg` and `pre-push`. Each runs the execution point of the same name.
-The `check` point and custom points have no hook; run them directly, for example
-in CI.
+Git hooks are optional. The `pre-commit`, `commit-msg` and `pre-push`
+verification hooks each run the execution point of the same name. The
+`post-commit` hook only reports [commit links](#link-hook-runs-to-a-commit).
+Run the `check` point and custom points directly, for example in CI.
 
 ## Install and update hooks
 
 You never write hooks yourself. `please sync` derives the hooks you need from
 your enabled Rule assignments, including those inherited from Rule Sets and
 imports, and installs, updates or removes them. Run it after every change to
-`.please/`. All hook failures block Git, including a `please` that is missing
-from `PATH`.
+`.please/`. Verification hook failures block Git, including a `please` that
+is missing from `PATH`.
 
 Synchronization follows these steps: validate the configuration, inspect the
 current state, plan the changes, ask for confirmation, apply and verify. A
@@ -51,14 +51,39 @@ Please Behave in other repositories.
 When a hook's execution point is listed in
 [`publish.run_at`](configuration.md#publish-settings), the hook's `please run`
 attempts to send an attestation from that run before it exits, even if the run
-fails. No separate command is needed. The CLI omits the commit at `pre-commit`
-and `commit-msg` because Git is still creating it. At `pre-push` it uses the
-commit saved in the report.
+fails. A CLI that supports commit links generates a UUID for each verification
+hook run and includes it as `run_id` in the attestation. The CLI omits the
+commit at `pre-commit` and `commit-msg` because Git is still creating it. At
+`pre-push` it uses the commit saved in the report.
 
 Set the [gateway origin and credentials](cli.md#configure-publication) in the
 environment that runs Git. A missing gateway origin or key, a rejected
 request, or an unreachable gateway produces a warning and leaves the run's
 exit status unchanged. Each delivery request has a three-second timeout.
+
+## Link hook runs to a commit
+
+With a CLI that supports commit links, `please sync` installs `post-commit`
+when `publish.run_at` includes `pre-commit` or `commit-msg`. While this is
+enabled, the CLI keeps pending run IDs in the current worktree's Git metadata.
+It writes no link metadata to the commit, the commit message or the working
+tree.
+
+If a verification hook blocks the commit, Git creates no commit and
+`post-commit` does not run. The IDs stay pending for the next successful
+commit in that worktree.
+After that commit, `post-commit` clears the batch and, if it contains any IDs,
+attempts to send one link with the repository identity, the full commit ID and
+up to 100 of the most recent run IDs in their original order. Delivery uses
+the same gateway, API key and timeout as hook attestations. A delivery failure
+only produces a warning. The batch is already cleared and delivery is not
+retried.
+
+The ledger matches the link to attestations by run ID, repository and
+authenticated sender. In the [cockpit](cockpit.md#view-the-reported-evidence),
+the **Attestations** tab shows the linked commit when the attestation has no
+reported commit. The attestation detail shows the full ID under
+**Commit linked by the sender's local hook**.
 
 ## Ownership and conflicts
 
@@ -86,3 +111,7 @@ leftover `.please-hook-*` files once no other synchronization is running.
 Local hooks can be skipped with `--no-verify`, and they verify the working tree,
 not the exact staged index or the commit being pushed. Run the same execution
 points on a clean checkout in CI to close that gap.
+
+Commit links are self-reported associations. They carry no rule results and
+do not count as commit evidence. Rebasing or squash-merging commits does not
+transfer their links to the resulting commit IDs.
