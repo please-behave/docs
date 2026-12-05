@@ -63,6 +63,17 @@ failure, including a conflict, is a warning unless `publish-required` is
 `'true'`, which fails the step. See the
 [action publishing guide](https://github.com/please-behave/action/blob/main/docs/publishing.md#recording-a-release).
 
+## Report the release execution point
+
+A `release` execution point, declared as a
+[custom point](configuration.md#project-settings), reports an attestation for
+the release candidate like any other point. Its attestation is informational and
+self-reported, including its context. Evidence, status and release evidence stay
+on `check`: a `release` attestation changes none of them. A matrix that runs the
+point several times sets a context per run, as shown in
+[Publish from GitHub Actions](cli.md#publish-from-github-actions); a single run
+sets none.
+
 ## View releases in the cockpit
 
 The **Releases** tab shows one row per repository with a recorded release.

@@ -30,16 +30,21 @@ have never reported check evidence.
 
 An attestation carries the report format version, repository identity,
 execution point, overall verdict, and each result's rule ID, kind, and
-status. Detailed output, review findings, and local paths stay in the local
+status. A sender can add a context, a short label that tells apart parallel
+runs of one execution point, such as the jobs of a CI matrix. Set one only
+for that purpose; a single run needs none and is reported without it. Detailed output, review findings, and local paths stay in the local
 report. Review pass and check pass remain distinguishable through the rule
 kind. See the [CLI report contract](https://github.com/please-behave/cli/blob/main/why/contracts/report/document.md#publishing-evidence).
 
 An API key identifies its developer or agent environment by the configured
-sender label. Its repository is self-asserted. GitHub OIDC identifies the CI
+sender label. Its repository is self-asserted. The context is
+self-reported like the agent. GitHub OIDC identifies the CI
 sender by the verified workflow repository. The agent and verdict are
 claims made by the sender. Acceptance confirms that the ledger stored the
 submission. Commit evidence and repository status use only attestations
-from the `check` execution point.
+from the `check` execution point. Attestations of other points, such as
+`release`, are informational: they appear in the histories and change neither
+status nor evidence.
 
 CI platforms without an OIDC adapter can run rules and save local reports.
 They cannot send commit evidence, register versions or targets, or record

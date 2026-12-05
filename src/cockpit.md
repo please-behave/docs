@@ -157,6 +157,22 @@ link follows the browser history, also after a reload. When you open it
 directly, the **Attestations** tab is highlighted and the return link leads to
 the attestations list.
 
+## Read the context of a run
+
+Every attestation table, that is the **Attestations** tab, the repository page
+and the commit page, lists the columns **Reported**, **Commit**, **Repository**,
+**Overall**, **Execution point**, **Sender** and **Context**. The repository
+page omits **Repository**. An attestation has one execution point, so the
+column and the detail fact are singular and show that point. **Context** shows
+the label that the sender reported to tell apart parallel runs of one point,
+such as `jdk-21` in a matrix, and stays empty for a run without one. The value
+is self-reported, like the agent. Runs of one point at one commit appear as
+separate rows.
+
+Attestations of the `release` point appear in these tables. Like every point
+other than `check`, they are informational and change neither the dashboard,
+the verdicts nor the release evidence.
+
 ## Search and filter lists
 
 The **Repositories**, **Attestations**, **Releases**, **Deployments**, and
@@ -172,8 +188,8 @@ a further value replaces it.
 
 A table cell that belongs to a filter key shows a **Filter by key: value**
 button on hover and keyboard focus, and always on touch screens. It adds the
-chip to the bar, one for each value of a cell with several, such as the
-execution points of an attestation.
+chip to the bar. The **Context** cell adds a `context` chip, for example to
+list all runs of one matrix job.
 
 The search text and the chips are part of the address. Copy the URL to share
 the filtered view, and use the browser's Back button to undo a chip. The
@@ -184,7 +200,7 @@ the loaded entries in the browser.
 | View | Keys |
 | --- | --- |
 | **Repositories** | `status` (Current, Pending, Overdue, Never integrated, Unknown), `monitoring` (`full`, `lenient`, `ignored`), `archived` (`true` or `false`, one value, preset to `false`). Free text searches the repository name. |
-| **Attestations** | `overall` (`ERROR`, `FAIL`, `PASS`), `point` (execution point), `sender` (without the agent), `repository` (one value). Free text searches the repository and sender. |
+| **Attestations** | `overall` (`ERROR`, `FAIL`, `PASS`), `point` (execution point), `context`, `sender` (without the agent), `repository` (one value). Free text searches the repository and sender. |
 | **Releases** | `repository`, `sender`, `evidence` (`ERROR`, `FAIL`, `PASS`, `none`). Free text searches repository, version, and sender. |
 | **Deployments** | `target` (owner and name), `repository`, `evidence`. Free text searches target, repository, version, commit, and evidence. |
 | **Rules** | `kind` (`check`, `review`), `scope` (`set`, `local`). Free text searches rule names and IDs, Rule Set names and IDs, and source or bound repositories. |
@@ -234,8 +250,8 @@ the heading on its page. The filter is part of the URL.
 ## View the reported evidence
 
 **Recent activity**, the repository page, and the **Attestations** tab show
-each listed attestation's execution points, sender, and **Agent (as reported)**
-when supplied. The commit cell links to the [commit page](#inspect-a-commit)
+each listed attestation's execution point, sender, **Context** when supplied,
+and **Agent (as reported)** when supplied. The commit cell links to the [commit page](#inspect-a-commit)
 when the attestation has a commit.
 
 The dashboard and **Attestations** tab refresh while the browser tab is

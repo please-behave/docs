@@ -23,6 +23,13 @@ Set `PLEASE_AGENT` to include an agent in each attestation. The CLI copies
 the value as supplied if it contains 1 to 256 Unicode characters without NUL
 characters and omits the field otherwise.
 
+Set `PLEASE_CONTEXT` to tell apart several runs of one execution point that
+happen in parallel, for example the jobs of a CI matrix. The CLI copies the
+value as supplied into each attestation if it contains 1 to 128 Unicode
+characters without NUL characters and omits the field otherwise, at every
+execution point. A single run needs no context and is reported without one.
+The context never changes the local report or a verdict.
+
 ### Authenticate with GitHub OIDC
 
 Starting with CLI v2.2.0, `please publish`, `please register`,
@@ -109,6 +116,30 @@ gateway origin in the `PLEASE_GATEWAY_URL` secret and pass it to the
 ```
 
 Replace the Action reference with the full commit SHA of the release you use.
+
+To tell apart parallel runs of one execution point, set the optional `context`
+input. The action exports it as `PLEASE_CONTEXT` for the run, the summary and
+`please publish`. Leave it out for a single run. This job reports the
+`release` execution point once for each JDK of a matrix:
+
+```yaml
+jobs:
+  release-candidate:
+    strategy:
+      matrix:
+        jdk: ['17', '21', '25']
+    steps:
+      - uses: please-behave/action@<action-commit-sha>
+        with:
+          version: v2.4.0
+          execution-point: release
+          gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
+          context: jdk-${{ matrix.jdk }}
+```
+
+The cockpit lists the three attestations as three rows that differ in their
+[context](cockpit.md#read-the-context-of-a-run). Without a matrix, the same job
+runs without `context`.
 
 The action attempts delivery after a run saves a report, including runs with
 a `FAIL` or `ERROR` verdict. Delivery failures generate a warning and a job
