@@ -107,6 +107,48 @@ target, and how long ago the ledger received it. If a read fails, the feed
 keeps the last entries it received for that kind and identifies the affected
 kind.
 
+## Set how a repository is monitored
+
+Not every repository fits the default health rules. A repository that only
+holds a profile README can look **Never integrated**, and a repository
+governed through another repository's pipeline can look **Overdue** because
+its own head has no direct evidence. Give such a repository a monitoring mode
+and a note that explains the exception.
+
+| Mode | Dashboard and health summary | Note |
+| --- | --- | --- |
+| **Full** | The default. Every health rule applies. | None. |
+| **Lenient** | The repository stays on the dashboard. A **Pending** or **Overdue** head is neither counted in the health tiles nor listed in **Needs attention**. A reported **FAIL** or **ERROR** verdict and the **Never integrated** state still count. | Required. |
+| **Ignored** | The repository appears in no dashboard widget: not in the counts, **Needs attention**, the **Repository map**, or **Recent activity**. | Required. |
+
+A mode never changes the status the ledger derives. The repository page and
+the repository list show the same status as for a **Full** repository, such as
+**Overdue**. Attestations, releases, and deployments of an ignored repository
+keep arriving and stay visible in every evidence view.
+
+### Change the mode
+
+Open the repository page. The **Monitoring** section shows the derived status
+and the current mode. For **Lenient** and **Ignored**, it also shows the note,
+who set the mode, and when, in your local time with the exact time on demand.
+The ledger keeps only the current setting, not a history of changes.
+
+Choose **Full**, **Lenient**, or **Ignored** in the form and select **Save
+monitoring**. For **Lenient** and **Ignored**, enter a note of at most 1000
+characters. The form reports a missing note next to the field. Choosing
+**Full** removes the mode and its note. The page announces success or a
+failure, then shows the stored setting. Any viewer signed in to the cockpit
+can change the mode.
+
+### Find ignored and archived repositories
+
+The **Repositories** tab lists every repository, including ignored ones, and
+each one keeps its own page. Archived repositories are hidden by default:
+the filter bar starts with the chip **archived: false**. Remove that chip to
+list archived repositories too, or filter by **monitoring** to find repositories
+with a given mode. An archived repository shows an **Archived** chip next to
+the heading on its page. The filter is part of the URL.
+
 ## View the reported evidence
 
 **Recent activity**, the repository page, and the **Attestations** tab show
