@@ -601,21 +601,18 @@ after the managed section of a composed hook do not receive it.
 
 ## Publish settings
 
-To send attestations or register rules with a [gateway](gateway.md), add the
-optional `[publish]` table to `.please/config.toml`.
+Use the optional `[publish]` table in `.please/config.toml` to select
+automatic delivery points or override the repository identity.
 
 ```toml
 [publish]
-auth = "api-key"
-key_env = "PLEASE_GATEWAY_KEY"
 run_at = ["pre-commit", "commit-msg", "pre-push"]
 # repository = "git.example.org/team/project"
 ```
 
-`auth` accepts `"api-key"` (the default) and `"github-oidc"`. With `"api-key"`,
-`key_env` names the required environment variable that holds the key. Keep the
-key itself out of the file. With `"github-oidc"`, omit `key_env` and grant the
-GitHub Actions workflow or job `id-token: write`.
+Remove `auth` and `key_env` when upgrading an existing configuration.
+The CLI rejects either as an unknown field in `[publish]`, asks you to
+remove both and identifies the credential used for each delivery path.
 
 `run_at` defaults to an empty list and accepts only `pre-commit`, `commit-msg`,
 and `pre-push` for [automatic attestation delivery](git-hooks.md#report-hook-runs).
@@ -627,7 +624,8 @@ execution points.
 
 `repository` sets the repository identity explicitly. Without it, the
 identity is derived from the `origin` remote, so `git@git.example.org:team/project.git`
-becomes `git.example.org/team/project`. Set it if you have no network `origin`.
+becomes `git.example.org/team/project`. Delivery lowercases the host and path
+in both cases. Set the override if you have no network `origin`.
 Run again after you change these fields so that the report reflects the
 current files. See [Configure publication](cli.md#configure-publication)
 for the gateway origin and environment variables.

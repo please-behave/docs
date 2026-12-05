@@ -4,7 +4,7 @@ A shared governance repository lets many projects enforce the same Rules.
 A project **imports** a Rule Set, or an adapter profile, from a Git repository at a
 pinned revision and runs it like its own. This guide describes how to publish and
 import them, how Please Behave refreshes and stores them, and how trust protects
-you. It covers CLI 0.20.0. Local Rules, Rule Sets and adapter profiles are
+you. Local Rules, Rule Sets and adapter profiles are
 described in the [configuration guide](configuration.md); the binding definitions are the
 [configuration contracts](https://github.com/please-behave/cli/tree/main/why/contracts/configuration)
 in the CLI repository. If this guide and a contract differ, the contract is right.
@@ -102,6 +102,12 @@ rules = [
 Overrides use the point names of the repository, before any
 [mapping](#map-execution-points). They work for checks and reviews alike. A Rule
 referenced twice runs once, at the union of the points.
+
+## Register shared versions
+
+To make shared Rule and Rule Set versions available for evidence verification,
+[register them from the shared repository's CI](registering-rules.md#run-registration-in-ci)
+with GitHub OIDC. Grant the GitHub Actions job `id-token: write`.
 
 ## Import Rule Sets
 

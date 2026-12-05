@@ -10,9 +10,6 @@ of the committed definitions. Make it a deliberate workflow step. Neither
 
 ## Prepare the repository
 
-Rule registration requires CLI v0.21.0 or later. Rule Set registration was
-introduced in CLI v0.23.0. Set up the
-[publication credentials](cli.md#configure-publication).
 Set an [owner-assigned version](configuration.md#rule-version) in every
 `rule.toml` and commit a [rule knowledge document](https://github.com/please-behave/cli/tree/main/why/contracts/rule-knowledge)
 named `rule.yaml` beside it. Commit the review prompts as well.
@@ -33,14 +30,9 @@ reports `Rule Set repository is missing version` for a set with ID `repository`.
 
 ## Run registration in CI
 
-From the checkout root, pass the gateway origin on each invocation. For
-API-key authentication, have CI inject the bearer key into the environment
-variable named by `[publish].key_env`. For
-[GitHub OIDC](cli.md#authenticate-with-github-oidc), set `publish.auth` to
-`"github-oidc"` and grant the workflow or job `id-token: write`.
-Registration uses the repository identity derived from the network Git
-`origin`, or the override in `[publish].repository`. With GitHub OIDC, that
-identity is lowercased in full and must match the workflow's repository.
+From the checkout root of the owning repository, pass the gateway origin
+on each invocation and use
+[GitHub OIDC](cli.md#authenticate-with-github-oidc).
 
 ```sh
 please register --gateway-url https://gateway.example.org
@@ -80,17 +72,17 @@ The command exits with status `2` for a conflict, member failure, invalid local
 input or receipt, gateway rejection, or transport failure. See the
 [CLI Rule Set registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/registration.md#rule-sets).
 
-With CLI v0.25.0 or later, the same `please register` command also
+The same `please register` command also
 [registers deployment targets](recording-deployments.md#declare-and-register-a-target)
 after the Rule Sets.
 
 ## Register from GitHub Actions
 
-For API-key authentication, use [Please Behave Action](https://github.com/please-behave/action/blob/main/docs/publishing.md#registering-rule-versions) v1.8.0 or
-later. Replace `main` with your default branch and the Action reference
-placeholder with your chosen release's full commit SHA. Set the gateway origin
-and bearer key as repository secrets. This example assumes
-`key_env = "PLEASE_GATEWAY_KEY"`.
+Use the [Action and gateway setup](cli.md#publish-from-github-actions) with
+the [registration input](https://github.com/please-behave/action/blob/main/docs/publishing.md#registering-rules-and-rule-sets).
+Replace `main` with your default branch and the Action reference placeholder
+with your chosen release's full commit SHA. Set the gateway origin as the
+`PLEASE_GATEWAY_URL` secret.
 
 ```yaml
 name: Verify and register rules
@@ -99,6 +91,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   register:
@@ -109,12 +102,10 @@ jobs:
           persist-credentials: false
       - uses: please-behave/action@<action-commit-sha>
         with:
-          version: v0.23.0
+          version: v2.2.0
           checks-only: 'true'
           gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
           register: 'true'
-        env:
-          PLEASE_GATEWAY_KEY: ${{ secrets.PLEASE_GATEWAY_KEY }}
 ```
 
 The Action registers after the governance run succeeds. Its Job Summary lists
@@ -122,6 +113,3 @@ The Action registers after the governance run succeeds. Its Job Summary lists
 the step.
 [Attestation delivery](cli.md#publish-from-github-actions) follows its own
 failure policy.
-
-With CLI v0.25.0 or later, `register: 'true'` also includes configured
-deployment targets.

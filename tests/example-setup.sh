@@ -24,6 +24,7 @@ trap 'exit 143' TERM
 
 unset COCKPIT_GITHUB_CLIENT_ID COCKPIT_GITHUB_CLIENT_SECRET COCKPIT_GITHUB_CALLBACK_URL
 unset COCKPIT_COOKIE_KEY COCKPIT_GITHUB_ALLOWED_IDS
+unset PLEASE_AGENT
 export NO_PROXY=127.0.0.1 no_proxy=127.0.0.1
 
 cat >"$fixture/offline.yaml" <<'YAML'
@@ -42,7 +43,9 @@ ENV
 
 cd "$fixture"
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
-git init --template= --initial-branch=main
+git init --bare --template= --initial-branch=main remote.git
+git init --template= --initial-branch=main work
+cd work
 mkdir -p .please/checks/readme
 printf '# Example project\n' >README.md
 
@@ -50,24 +53,25 @@ cat >.please/config.toml <<'EOF'
 project = "Compose example"
 
 [publish]
-key_env = "PLEASE_GATEWAY_KEY"
+run_at = ["pre-push"]
 repository = "git.example.org/team/compose-example"
 EOF
 
 cat >.please/checks/readme/rule.toml <<'EOF'
 id = "repository-readme"
 description = "Require a nonempty README"
-run_at = ["check"]
+run_at = ["pre-push"]
 
 [check]
 command = "test -s README.md"
 EOF
 
+please sync --yes
 git add README.md .please
 git -c user.name="Example Author" -c user.email="author@example.org" commit -m "Add example check"
-please run --at check
+PLEASE_GATEWAY_URL=http://127.0.0.1:8080
 PLEASE_GATEWAY_KEY=$(cat "$compose_dir/example-key.txt")
-export PLEASE_GATEWAY_KEY
+export PLEASE_GATEWAY_URL PLEASE_GATEWAY_KEY
 
 python -I - "$(git rev-parse HEAD)" "$@" <<'PY'
 import json
@@ -81,7 +85,7 @@ from uuid import UUID
 
 commit, *compose = sys.argv[1:]
 path = "/v1/attestations"
-gateway = "http://127.0.0.1:8080"
+gateway = os.environ["PLEASE_GATEWAY_URL"]
 latest = path + "/latest"
 opener = build_opener(ProxyHandler({}))
 
@@ -128,7 +132,7 @@ collector_logs = subprocess.check_output(
 assert "GitHub collector started" in collector_logs, "The GitHub collector did not start"
 assert response_status(Request(gateway + "/")) == 404, "Expected HTTP 404 at the gateway root"
 assert response_status(Request(gateway + "/readyz")) == 204, "Expected HTTP 204 from gateway readiness"
-subprocess.run(["please", "publish", "--gateway-url", gateway], check=True, timeout=30)
+subprocess.run(["git", "push", "../remote.git", "HEAD:refs/heads/main"], check=True, timeout=30)
 
 stored = read_ledger(latest)
 assert len(stored) == 1, f"Expected one attestation, got {stored!r}"
@@ -138,7 +142,7 @@ assert UUID(attestation_id).version == 7, f"Expected a version 7 UUID, got {atte
 expected = {
     "repository": "git.example.org/team/compose-example",
     "commit": commit,
-    "execution_points": ["check"],
+    "execution_points": ["pre-push"],
     "overall": "PASS",
 }
 for field, value in {**expected, "sender": "example-ci"}.items():
@@ -147,8 +151,13 @@ for field, value in {**expected, "sender": "example-ci"}.items():
 results = [{"id": "repository-readme", "kind": "check", "status": "PASS"}]
 detail = read_ledger(f"{path}/{attestation_id}")
 verification = {"status": "unverified", "reason": "unregistered"}
+rule = {
+    "source": expected["repository"],
+    "path": ".please/checks/readme",
+    "id": "repository-readme",
+}
 assert detail == {
-    **summary, "rule_sets": [], "results": [{**results[0], "verification": verification}],
+    **summary, "rule_sets": [], "results": [{**results[0], "rule": rule, "verification": verification}],
 }, f"Unexpected attestation detail: {detail!r}"
 
 repositories = read_ledger(overview_path)["repositories"]
@@ -156,7 +165,7 @@ assert len(repositories) == 1, f"Expected one repository, got {repositories!r}"
 entry = repositories[0]
 assert entry["repository"] == expected["repository"], entry
 assert entry["managed"] is False and entry["state"] == "unknown", entry
-assert entry["latest_check"]["overall"] == "PASS", entry
+assert entry["latest_check"] is None, entry
 
 key = os.environ["PLEASE_GATEWAY_KEY"]
 payload = {"schema_version": 1, **expected, "results": results}
@@ -169,5 +178,5 @@ for label, request_key, body, expected_status in [
     assert status == expected_status, f"{label}: expected HTTP {expected_status}, got {status}"
     assert read_ledger(latest) == stored, f"{label}: the rejected request changed the ledger"
 
-print("The example started the collector, published and read back an attestation, and rejected invalid requests")
+print("The example started the collector, read back a Git-hook attestation, and rejected invalid requests")
 PY

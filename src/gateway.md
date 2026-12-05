@@ -6,12 +6,24 @@ ledger's HTTP or HTTPS origin, for example `https://ledger.example.org`.
 See the [gateway repository](https://github.com/please-behave/gateway) for the
 container image and other settings.
 
+## Authorize submissions
+
+Starting with Gateway v0.10.1, an API key authorizes attestations with at
+least one execution point, all drawn from `pre-commit`, `commit-msg` and
+`pre-push`. An API-key attestation with an empty or omitted list or any
+other point receives `403 Forbidden`. API-key submissions of rule, Rule Set
+or deployment target registrations and release or deployment facts also
+receive `403 Forbidden`. Those submissions require
+[GitHub OIDC](cli.md#authenticate-with-github-oidc).
+Gateway v0.11.0 also accepts [post-commit links](git-hooks.md#link-hook-runs-to-a-commit)
+with an API key.
+
 ## Issue and rotate sender keys
 
 Choose a sender label and run the key generator.
 
 ```sh
-gateway keygen example-ci
+gateway keygen example-agent
 ```
 
 The command prints a random bearer key and a configuration entry in the form
@@ -27,11 +39,11 @@ key, then remove the old entry from all instances.
 ## Check ingest and readiness
 
 An attestation may include a commit and an agent. If its execution points
-include `check`, the commit is required. The gateway lowercases the repository
-identity, including the host, owner, and name, for both API-key and GitHub OIDC
-authentication. New attestations for the same repository use that identity
-with either method. Previously stored attestations retain their original
-identities and can appear under a separate repository if their case differs.
+include `check`, the commit is required. The gateway uses the same
+[lowercase repository identity](configuration.md#publish-settings)
+for both authentication methods. Previously stored attestations retain
+their original identities and can appear under a separate repository if
+their case differs.
 
 The gateway returns `201 Created` and the attestation ID after the ledger
 confirms creation. See the [ingest contract](https://github.com/please-behave/gateway/blob/main/why/contracts/ingest/attestation.md)

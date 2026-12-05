@@ -4,31 +4,20 @@ The CLI checks your repository against the rules in `.please/`. Start with
 [Getting started](getting-started.md), write rules in the
 [configuration guide](configuration.md), run and read them in
 [Running rules](running-rules.md) and let Git run them with
-[Git hooks](git-hooks.md). Use `please publish` to share an attestation from a
-local verification run with the [gateway](gateway.md). Use
+[Git hooks](git-hooks.md). Use `please publish` in CI to send an attestation
+to the [gateway](gateway.md). Use
 `please record release` to [record a release](recording-releases.md) or
 `please record deployment` to [record a deployment](recording-deployments.md).
 For installation, see the [CLI releases](https://github.com/please-behave/cli/releases).
 
 ## Configure publication
 
-For API-key authentication, set the name of the credential environment
-variable in your project's `.please/config.toml`.
-
-```toml
-[publish]
-key_env = "PLEASE_GATEWAY_KEY"
-```
-
-Supply the bearer key issued by the gateway operator in that environment
-variable. See [Publish settings](configuration.md#publish-settings) to set
-the repository identity or enable [reporting from Git hooks](git-hooks.md#report-hook-runs).
-
-Set `PLEASE_GATEWAY_URL` to the gateway origin for hook delivery or as the
-default for `please publish`. With `please publish`, `--gateway-url` takes
-precedence. Use an HTTP or HTTPS origin, and HTTPS for a remote gateway. The
-origin may have a port and a trailing slash. Credentials, queries, fragments,
-and paths other than `/` are invalid.
+Use an HTTP or HTTPS gateway origin, and HTTPS for a remote gateway. The
+origin may have a port and a trailing slash. Credentials, queries, fragments
+and paths other than `/` are invalid. For `please publish`, `--gateway-url`
+takes precedence over the `PLEASE_GATEWAY_URL` environment variable.
+Registration and fact commands require `--gateway-url`. See
+[Report hook runs](git-hooks.md#report-hook-runs) for automatic delivery.
 
 Set `PLEASE_AGENT` to include an agent in each attestation. The CLI copies
 the value as supplied if it contains 1 to 256 Unicode characters without NUL
@@ -36,18 +25,18 @@ characters and omits the field otherwise.
 
 ### Authenticate with GitHub OIDC
 
-With a CLI release that supports GitHub OIDC, set the following in
-`.please/config.toml`.
+Starting with CLI v2.2.0, `please publish`, `please register`,
+`please record release` and `please record deployment` authenticate
+exclusively with GitHub OIDC. Grant the GitHub Actions job or workflow
+`id-token: write`. If GitHub's token request environment is missing, the CLI
+names the missing variable and points to this permission.
 
-```toml
-[publish]
-auth = "github-oidc"
-```
+Add the [`[publish]` table](configuration.md#publish-settings) to
+`.please/config.toml`. An empty table works with a matching `origin` for
+commands that identify the checkout's repository.
 
-Grant the GitHub Actions job or workflow `id-token: write`. With this
-permission, `please publish` and `please register` obtain a token from GitHub
-Actions without a stored API key. The gateway operator must allow the
-workflow's repository and configure the exact audience. For
+The gateway operator must allow the workflow's repository and configure
+the exact audience. For
 `--gateway-url https://gateway.example.org:8443/`, the audience is
 `https://gateway.example.org:8443`. The gateway requires the attestation's
 [normalized repository identity](gateway.md#check-ingest-and-readiness) to
@@ -55,7 +44,7 @@ match the workflow's repository.
 
 ## Publish a report
 
-From the Git working-tree root, run your rules and publish the saved report.
+In CI, run your rules and publish the saved report from the Git checkout root.
 
 ```sh
 please run --at check
@@ -106,28 +95,23 @@ the report. See [Register rule and Rule Set versions](registering-rules.md).
 
 ## Publish from GitHub Actions
 
-For API-key authentication, create GitHub Actions secrets named
-`PLEASE_GATEWAY_URL` for the gateway origin and `PLEASE_GATEWAY_KEY` for the
-bearer key. Pass the URL secret to
-the action's `gateway-url` input and expose the key secret as the environment
-variable named by `key_env`. Add this step after checkout in your workflow.
+Use [Please Behave Action v2.0.0 or later](https://github.com/please-behave/action/blob/main/docs/publishing.md)
+with the [GitHub OIDC setup](#authenticate-with-github-oidc). Store the
+gateway origin in the `PLEASE_GATEWAY_URL` secret and pass it to the
+`gateway-url` input. Add this step after checkout in your workflow.
 
 ```yaml
-- uses: please-behave/action@1032b7de037313d2bf54dc5d2a4a9483107e6f3f # v1.8.0
+- uses: please-behave/action@<action-commit-sha>
   with:
-    version: v0.21.0
+    version: v2.2.0
     checks-only: 'true'
     gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
-  env:
-    PLEASE_GATEWAY_KEY: ${{ secrets.PLEASE_GATEWAY_KEY }}
 ```
+
+Replace the Action reference with the full commit SHA of the release you use.
 
 The action attempts delivery after a run saves a report, including runs with
 a `FAIL` or `ERROR` verdict. Delivery failures generate a warning and a job
 summary entry. Set `publish-required: 'true'` to make a delivery failure fail
-an otherwise successful action step.
-
-For [GitHub OIDC](#authenticate-with-github-oidc), grant `id-token: write`
-and use a CLI version that supports it. After a verification run saves a
-current report, run `please publish --gateway-url https://gateway.example.org`
-from the checkout root.
+an otherwise successful action step. An obsolete authentication field is a
+configuration error and fails the step regardless of that setting.

@@ -56,10 +56,12 @@ hook run and includes it as `run_id` in the attestation. The CLI omits the
 commit at `pre-commit` and `commit-msg` because Git is still creating it. At
 `pre-push` it uses the commit saved in the report.
 
-Set the [gateway origin and credentials](cli.md#configure-publication) in the
-environment that runs Git. A missing gateway origin or key, a rejected
-request, or an unreachable gateway produces a warning and leaves the run's
-exit status unchanged. Each delivery request has a three-second timeout.
+Set `PLEASE_GATEWAY_URL` to the [gateway origin](cli.md#configure-publication)
+and `PLEASE_GATEWAY_KEY` to the bearer key issued by the gateway operator in
+the environment that runs Git. The key variable name is fixed, and the CLI
+keeps it out of check and adapter processes. A missing gateway origin or key,
+a rejected request, or an unreachable gateway produces a warning and leaves
+the run's exit status unchanged. Each delivery request has a three-second timeout.
 
 ## Link hook runs to a commit
 

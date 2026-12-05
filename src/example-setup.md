@@ -1,10 +1,10 @@
 # Docker Compose example
 
-Run the gateway, ledger, cockpit, and PostgreSQL locally, then publish a CLI
+Run the gateway, ledger, cockpit, and PostgreSQL locally, then send a Git-hook
 attestation and read it back from the ledger. You need Docker with the
 `docker compose` plugin, Git, and [Please Behave CLI](https://github.com/please-behave/cli/releases)
-2.0.0 or later on your `PATH`. The first startup downloads images. The
-publish and read steps use the local stack and synthetic credentials.
+2.2.0 or later on your `PATH`. The first startup downloads images. The
+reporting and read steps use the local stack and synthetic credentials.
 The [optional GitHub collector](#optional-github-collector) adds repository
 inventory and observed heads when you supply a read-only GitHub token.
 
@@ -15,6 +15,7 @@ git clone https://github.com/please-behave/docs.git please-behave-docs
 cd please-behave-docs/compose
 compose_dir=$PWD
 docker compose up -d --wait
+export PLEASE_GATEWAY_URL=http://127.0.0.1:8080
 export PLEASE_GATEWAY_KEY="$(cat example-key.txt)"
 ```
 
@@ -31,7 +32,11 @@ with the new version.
   accepts attestations at `POST /v1/attestations` and serves health and
   readiness checks at `GET /healthz` and `GET /readyz`. Unrecognized paths,
   including `/`, return `404 Not Found`. The gateway associates the SHA-256
-  hash of the example key with the sender `example-ci`.
+  hash of the example key with the sender `example-ci`. This stack is
+  configured for API-key authentication only. Use it to report hook
+  attestations. To submit CI evidence, registrations or facts, configure a
+  gateway with [GitHub OIDC](cli.md#authenticate-with-github-oidc).
+  Gateway v0.10.0 predates the [current API-key restrictions](gateway.md#authorize-submissions).
 - The cockpit uses the second published port, `http://127.0.0.1:8081`.
   See [Optional GitHub sign-in](#optional-github-sign-in) for browser access.
 
@@ -58,13 +63,16 @@ docker compose --profile collector logs github-collector
 To see the collected repositories in the dashboard, configure
 [GitHub sign-in](#optional-github-sign-in) for the cockpit separately.
 
-## Publish an attestation
+## Report a Git-hook attestation
 
 In the same shell, create a temporary Git repository containing one check
-and a publishing configuration.
+and a hook delivery configuration. Use a second temporary repository as a
+local push destination so the `pre-push` hook runs without a network remote.
 
 ```sh
 example_repo=$(mktemp -d)
+example_remote=$(mktemp -d)
+git init --bare --initial-branch=main "$example_remote"
 cd "$example_repo"
 git init --initial-branch=main
 mkdir -p .please/checks/readme
@@ -77,28 +85,27 @@ cat > .please/config.toml <<'EOF'
 project = "Compose example"
 
 [publish]
-key_env = "PLEASE_GATEWAY_KEY"
+run_at = ["pre-push"]
 repository = "git.example.org/team/compose-example"
 EOF
 
 cat > .please/checks/readme/rule.toml <<'EOF'
 id = "repository-readme"
 description = "Require a nonempty README"
-run_at = ["check"]
+run_at = ["pre-push"]
 
 [check]
 command = "test -s README.md"
 EOF
 
+please sync --yes
 git add README.md .please
 git -c user.name="Example Author" -c user.email="author@example.org" commit -m "Add example check"
-please run --at check
-please publish --gateway-url http://127.0.0.1:8080
+git push "$example_remote" HEAD:refs/heads/main
 ```
 
-The check passes and `please publish` reports gateway acceptance. The
-explicit repository identity lets you publish from this local repository
-without adding a remote.
+The `pre-push` hook runs the check and sends its attestation before Git
+finishes the push. The repository override supplies the reported identity.
 
 ## Read the attestation
 
@@ -135,5 +142,5 @@ From `compose/`, stop the stack and remove its example database volume.
 
 ```sh
 docker compose --profile collector down --volumes
-unset PLEASE_GATEWAY_KEY
+unset PLEASE_GATEWAY_URL PLEASE_GATEWAY_KEY
 ```

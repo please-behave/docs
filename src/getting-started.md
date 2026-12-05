@@ -49,4 +49,4 @@ code 1. Set `enabled` back to `false` when you are done.
   where they run in the [configuration guide](configuration.md).
 - Learn how to preview, run and read results in [Running rules](running-rules.md).
 - Let Git run your Rules for you with [Git hooks](git-hooks.md).
-- Share results with your team by [publishing a report](cli.md#publish-a-report).
+- Share results with your team by [publishing a report from CI](cli.md#publish-a-report).

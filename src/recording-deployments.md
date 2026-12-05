@@ -5,8 +5,6 @@ which version or commit went to a target. A repository such as
 `github.com/example/infra` can own the target and report the deployment of
 software from `github.com/example/app`. The command only sends a fact.
 
-Declaring targets and recording deployments require CLI v0.25.0 or later.
-
 ## Declare and register a target
 
 In the repository that manages the target, add a top-level entry to
@@ -24,7 +22,7 @@ an owner. Start the name with an ASCII letter or digit. You can use letters,
 digits, dots, underscores and hyphens after that.
 
 From the owner's checkout root in CI, run the following command with
-[publication credentials](cli.md#configure-publication).
+[GitHub OIDC](cli.md#authenticate-with-github-oidc).
 
 ```sh
 please register --gateway-url https://gateway.example.org
@@ -35,12 +33,10 @@ targets after any rule and Rule Set batches and reports `created` or
 `unchanged` for each target. Both are successful outcomes. Re-registering
 the same target keeps its original description. You can register targets on
 their own. With GitHub Actions, use the same
-[`register: 'true'` input](registering-rules.md#register-from-github-actions)
-with CLI v0.25.0 or later.
+[`register: 'true'` input](registering-rules.md#register-from-github-actions).
 
-The gateway assigns ownership using the authenticated sender. With GitHub OIDC,
-the owner is the normalized lowercase repository identity. With an API key, it
-is the key label. Use the same owner when reporting deployments to the target.
+The gateway assigns ownership to the verified workflow repository in
+lowercase. Report deployments to the target from that repository.
 See the CLI's [project configuration contract](https://github.com/please-behave/cli/blob/main/why/contracts/configuration/project.md#deployment-targets),
 its [registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/registration.md#deployment-targets)
 and the [ledger registration contract](https://github.com/please-behave/ledger/blob/main/why/contracts/ingest/target-registration.md).
@@ -49,7 +45,7 @@ and the [ledger registration contract](https://github.com/please-behave/ledger/b
 
 From the reporting repository's checkout root, pass the name of a registered
 target owned by the authenticated sender and explicitly name the deployed
-repository. Use the same [gateway and authentication settings](cli.md#configure-publication)
+repository. Use the same [GitHub OIDC setup](cli.md#authenticate-with-github-oidc)
 as for registration.
 
 ```sh
@@ -77,15 +73,14 @@ and the [gateway deployment ingest contract](https://github.com/please-behave/ga
 
 ## Report a deployment from GitHub Actions
 
-Add a step after the job deploys the software. The deployment inputs are
-available in Please Behave Action v1.10.0 and use the same
-[authentication as attestation delivery](cli.md#publish-from-github-actions).
+Use the [Action and gateway setup](cli.md#publish-from-github-actions).
+Grant the job `id-token: write` and add a step after it deploys the software.
 A step with `run: 'false'` can report a deployment on its own.
 
 ```yaml
 - uses: please-behave/action@<action-commit-sha>
   with:
-    version: v0.25.0
+    version: v2.2.0
     run: 'false'
     gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
     deployment-target: production

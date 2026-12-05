@@ -11,16 +11,6 @@ with your permissions. The build check requires macOS and Xcode. A review needs 
 
 ## Optional attestation delivery
 
-To send evidence for a current report with a commit, add this table to
-`.please/config.toml`.
-
-```toml
-[publish]
-key_env = "PLEASE_GATEWAY_KEY"
-```
-
-Set the key through your secret store, then run `please run` and
-`please publish --gateway-url https://gateway.example.invalid` as separate
-commands. Replace the placeholder with your gateway origin. The command uses
-the Git `origin` for repository identity unless you provide an override.
-See [Configure publication](../../src/cli.md#configure-publication).
+To report local feedback, follow [Report hook runs](../../src/git-hooks.md#report-hook-runs).
+To send commit evidence, [publish a report from CI](../../src/cli.md#publish-a-report)
+with GitHub OIDC.

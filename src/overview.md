@@ -13,7 +13,7 @@ the purpose and principles behind this approach.
 1. The [CLI](cli.md) runs checks and reviews and saves a local report.
    It can send a summary as an **attestation** through
    [hook reporting](git-hooks.md#report-hook-runs) or
-   [explicit publication](cli.md#publish-a-report).
+   [publication from CI](cli.md#publish-a-report).
 2. The [gateway](gateway.md) authenticates the sender, validates the
    attestation, and forwards it to the ledger with the authenticated sender.
 3. The [ledger](ledger.md) stores the attestation in PostgreSQL and serves it
@@ -34,10 +34,17 @@ status. Detailed output, review findings, and local paths stay in the local
 report. Review pass and check pass remain distinguishable through the rule
 kind. See the [CLI report contract](https://github.com/please-behave/cli/blob/main/why/contracts/report/document.md#publishing-evidence).
 
-The sender and agent are reported attributes and can identify people. The
-gateway takes the sender from the configured API key label or the verified
-GitHub OIDC repository. The agent and verdict are claims made by the sender.
-Acceptance confirms that the ledger stored the submitted evidence.
+An API key identifies its developer or agent environment by the configured
+sender label. Its repository is self-asserted. GitHub OIDC identifies the CI
+sender by the verified workflow repository. The agent and verdict are
+claims made by the sender. Acceptance confirms that the ledger stored the
+submission. Commit evidence and repository status use only attestations
+from the `check` execution point.
+
+CI platforms without an OIDC adapter can run rules and save local reports.
+They cannot send commit evidence, register versions or targets, or record
+release or deployment facts. See
+[DEC-0030, API Keys Serve Agent Environments](https://github.com/please-behave/why/blob/main/why/decisions/DEC-0030.yaml).
 
 Reported runs are an incomplete record. Automatic delivery attempts happen
 during the run, with no later retry. See

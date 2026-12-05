@@ -6,11 +6,10 @@ rules, reads no report and creates no release. It also triggers nothing: the
 [ledger](ledger.md) stores the fact and the [cockpit](cockpit.md) shows it.
 Record a release after your workflow has published it.
 
-Recording needs CLI `v0.24.0` or later.
-
 ## Record a release from the CLI
 
-From the Git working-tree root, pass the gateway origin and the version.
+From the checkout root in CI, pass the gateway origin and the version. Set up
+[GitHub OIDC](cli.md#authenticate-with-github-oidc) for the job.
 
 ```sh
 please record release --gateway-url https://gateway.example.org --version 1.4.0
@@ -21,10 +20,6 @@ please record release --gateway-url https://gateway.example.org --version 1.4.0
 - `--commit` names the released commit as a full 40- or 64-digit hexadecimal
   Git object ID. Without it the command uses the commit of `HEAD`. A given
   value need not exist in the local clone.
-- `--gateway-url`, the gateway authentication and the repository identity work
-  as for `please publish` and `please register`. See
-  [Configure publication](cli.md#configure-publication) and
-  [Authenticate with GitHub OIDC](cli.md#authenticate-with-github-oidc).
 
 ### Outcomes
 
@@ -46,21 +41,20 @@ and the [gateway ingest contract](https://github.com/please-behave/gateway/blob/
 
 ## Record a release from GitHub Actions
 
-Set the `release-version` input of the [action](https://github.com/please-behave/action)
-in the workflow that publishes the release. The step runs after the
-publication, uses the `gateway-url` input and the authentication of
-attestation delivery, and needs no governance run.
+With the [Action and gateway setup](cli.md#publish-from-github-actions), set `release-version`
+in the job that publishes the release and grant the job `id-token: write`.
+The step runs after the publication and needs no governance run.
 
 ```yaml
-- uses: please-behave/action@<action-tag>
+- uses: please-behave/action@<action-commit-sha>
   with:
-    version: v0.24.0
+    version: v2.2.0
     run: 'false'
     gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
     release-version: ${{ github.ref_name }}
 ```
 
-Replace `<action-tag>` with an action release that has the input. Set
+Replace the Action reference with the full commit SHA of the release you use. Set
 `release-commit` to a full Git object ID to record a commit other than `HEAD`.
 
 The job summary shows whether the release was recorded, unchanged or in
@@ -84,8 +78,7 @@ chips. Select a chip to open the bound version of that Rule Set.
 
 Select a version to open the release detail page. It shows the version, the
 full commit, the ledger receipt time, and the sender with its authentication
-method. A sender that authenticated with an API key is marked as
-self-asserted, because the key is not bound to the repository.
+method.
 
 ### What the evidence of a release means
 
