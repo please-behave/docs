@@ -17,6 +17,15 @@ python = "3.15.2"
 description = "Format the repository's shell scripts"
 run = "git ls-files -z '*.sh' | xargs -0 -r shfmt -w"
 
+[tasks.lint]
+description = "Format, then lint and type-check Python and shell sources"
+run = [
+  "mise run format",
+  "git ls-files -z '*.py' | xargs -0 -r ruff check --config .ruff.toml --no-fix --no-cache --",
+  "basedpyright --warnings",
+  "git ls-files -z '*.sh' | xargs -0 -r shellcheck --rcfile=.shellcheckrc --",
+]
+
 [tasks.verify]
 description = "Run the deterministic Please Behave checks and stop at the first blocker"
 run = "please run --at pre-push --checks-only --fail-fast"
