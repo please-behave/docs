@@ -23,6 +23,17 @@ with a callback at your cockpit's HTTPS origin followed by
 Set `COCKPIT_BIND_ADDR` if the reverse proxy needs the service to listen on
 a different address than the default `127.0.0.1:8080`.
 
+## Navigate the cockpit
+
+The header holds one segment each for the dashboard, **Repositories**,
+**Attestations**, **Releases**, **Deployments**, and **Rules**, followed by
+the theme toggle and **Sign out**. The current segment is highlighted. On
+narrow screens the dashboard segment shrinks to the logo and the other
+segments to symbols, and only the current one keeps its name. Every segment
+keeps its accessible name, shown as a tooltip on hover and keyboard focus.
+**Repositories** stays highlighted on the repository list and on every
+repository page.
+
 ## Read the repository dashboard
 
 Open `/sign-in` and sign in with an allowed GitHub account. The dashboard
@@ -107,6 +118,77 @@ target, and how long ago the ledger received it. If a read fails, the feed
 keeps the last entries it received for that kind and identifies the affected
 kind.
 
+## Browse repositories
+
+The **Repositories** tab lists every repository of the overview, one row per
+repository. Each row shows the short repository name, its status, the latest
+release, and the latest deployment target, each with its relative receipt
+time. A dash marks a missing release or deployment. The status is the same
+derived state as on the dashboard. Rows are sorted alphabetically by default,
+and you can sort by name, status, release time, or deployment time.
+
+Select a name to open the repository page. It shows the monitoring state,
+completed Rule Sets, releases, current deployments, the latest attestation for
+each execution-point combination, and up to 100 recent attestations. A
+repository name that is a verified `github.com/<owner>/<name>` value also
+links to GitHub in a new tab. Other values appear as plain text.
+
+## Inspect a commit
+
+Every table and detail view that shows a commit together with its repository
+links the commit hash to the commit page. The page shows the full commit and
+the repository, and groups the attestations reported for that commit by
+execution points. Each group links to the attestation detail and lists every
+rule result. This includes local hook runs that the sender linked to the
+commit after it was created.
+
+A separate icon next to the hash opens the commit on GitHub in a new tab. The
+commit page itself offers only the GitHub link. Both links appear only when
+the repository is a verified `github.com/<owner>/<name>` value and the commit
+is hexadecimal. Otherwise the hash is plain text.
+
+An attestation that reports no commit and has no linked commit has no commit
+page. Its commit cell stays empty, and its detail page still shows the rule
+results. A commit without matching attestations shows an empty state.
+
+The commit page has no navigation tab of its own. When you open it from the
+Attestations or repository views, that tab stays highlighted, and the return
+link follows the browser history, also after a reload. When you open it
+directly, the **Attestations** tab is highlighted and the return link leads to
+the attestations list.
+
+## Search and filter lists
+
+The **Repositories**, **Attestations**, **Releases**, **Deployments**, and
+**Rules** views share one filter bar. Type to search free text and to see
+suggestions for keys, then for values. Confirm a `key:value` token with Enter
+or space, or choose a value suggestion, to turn it into a chip. Wrap a value
+with spaces in double quotes, as in `target:"Shared environment"`. Each chip
+has a remove button. Backspace in an empty input removes the last chip.
+
+Chips with the same key match any of their values (OR). Different keys and
+every free-text term must all match (AND). Some keys accept only one value, and
+a further value replaces it.
+
+A table cell that belongs to a filter key shows a **Filter by key: value**
+button on hover and keyboard focus, and always on touch screens. It adds the
+chip to the bar, one for each value of a cell with several, such as the
+execution points of an attestation.
+
+The search text and the chips are part of the address. Copy the URL to share
+the filtered view, and use the browser's Back button to undo a chip. The
+**Attestations** and **Releases** views apply the filters in the ledger, so
+they cover every record and not only the loaded pages. The other views filter
+the loaded entries in the browser.
+
+| View | Keys |
+| --- | --- |
+| **Repositories** | `status` (Current, Pending, Overdue, Never integrated, Unknown), `monitoring` (`full`, `lenient`, `ignored`), `archived` (`true` or `false`, one value, preset to `false`). Free text searches the repository name. |
+| **Attestations** | `overall` (`ERROR`, `FAIL`, `PASS`), `point` (execution point), `sender` (without the agent), `repository` (one value). Free text searches the repository and sender. |
+| **Releases** | `repository`, `sender`, `evidence` (`ERROR`, `FAIL`, `PASS`, `none`). Free text searches repository, version, and sender. |
+| **Deployments** | `target` (owner and name), `repository`, `evidence`. Free text searches target, repository, version, commit, and evidence. |
+| **Rules** | `kind` (`check`, `review`), `scope` (`set`, `local`). Free text searches rule names and IDs, Rule Set names and IDs, and source or bound repositories. |
+
 ## Set how a repository is monitored
 
 Not every repository fits the default health rules. A repository that only
@@ -146,15 +228,15 @@ The **Repositories** tab lists every repository, including ignored ones, and
 each one keeps its own page. Archived repositories are hidden by default:
 the filter bar starts with the chip **archived: false**. Remove that chip to
 list archived repositories too, or filter by **monitoring** to find repositories
-with a given mode. An archived repository shows an **Archived** chip next to
+with a given mode, as described in [Search and filter lists](#search-and-filter-lists). An archived repository shows an **Archived** chip next to
 the heading on its page. The filter is part of the URL.
 
 ## View the reported evidence
 
 **Recent activity**, the repository page, and the **Attestations** tab show
 each listed attestation's execution points, sender, and **Agent (as reported)**
-when supplied. An attestation without a commit has an empty commit cell in
-the tables and still shows its rule results on the detail page.
+when supplied. The commit cell links to the [commit page](#inspect-a-commit)
+when the attestation has a commit.
 
 The dashboard and **Attestations** tab refresh while the browser tab is
 visible. The default interval is five minutes. Use **Refresh interval** to
