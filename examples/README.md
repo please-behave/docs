@@ -7,5 +7,5 @@ They use generic placeholders and synthetic values only.
   [adapter guide](../src/adapters.md).
 - [`my-app/`](my-app/): an illustrative macOS project setup.
 
-`mise run test-rule-examples` validates the rules and runs the dummy adapter with the
+`sh tests/rule-examples.sh` validates the rules and runs the dummy adapter with the
 pinned CLI, offline.

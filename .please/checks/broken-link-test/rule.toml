@@ -1,0 +1,9 @@
+id = "broken-link-test"
+version = "1.0"
+name = "Broken link test"
+description = "Broken internal links fail the documentation build"
+run_at = ["pre-push"]
+
+[check]
+command = "sh tests/broken-link.sh"
+timeout_seconds = 300

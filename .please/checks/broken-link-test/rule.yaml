@@ -1,0 +1,17 @@
+purpose: >-
+  Prove that the documentation build rejects broken internal links.
+problem: >-
+  A build that silently accepts broken links would let dead links reach the published book.
+value: >-
+  Link checking is known to work before the book is published.
+conditions:
+  - statement: The build fails for a missing page and a missing anchor injected into a copy of the sources.
+    rationale: The check is only meaningful if the build is shown to fail on known-bad input.
+success_criteria:
+  - A failing test fails the rule and a passing test passes it.
+out_of_scope:
+  - description: The link check of the real sources, which the build itself performs.
+limitations:
+  - Requires the pinned mdBook from mise.
+placement: >-
+  Local, because the tested scripts and fixtures exist only in this repository.

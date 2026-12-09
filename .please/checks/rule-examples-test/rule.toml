@@ -1,0 +1,9 @@
+id = "rule-examples-test"
+version = "1.0"
+name = "Rule example test"
+description = "The example rules validate and the dummy adapter runs with the pinned CLI"
+run_at = ["pre-push"]
+
+[check]
+command = "sh tests/rule-examples.sh"
+timeout_seconds = 300

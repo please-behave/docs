@@ -1,0 +1,17 @@
+purpose: >-
+  Keep the Docker Compose example in the documentation working.
+problem: >-
+  The example is the starting point for readers and would break unnoticed when images or configuration change.
+value: >-
+  Readers get an example that starts.
+conditions:
+  - statement: The example starts offline with cached images and synthetic credentials and its containers, networks and volume are removed afterwards.
+    rationale: A documented setup that does not start is worse than none.
+success_criteria:
+  - A failing test fails the rule and a passing test passes it.
+out_of_scope:
+  - description: Live services and paid APIs.
+limitations:
+  - Requires Docker and the pulled example images; CI pulls them in its own job.
+placement: >-
+  Local, because the tested scripts and fixtures exist only in this repository.

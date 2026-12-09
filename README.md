@@ -17,6 +17,6 @@ The purpose and principles of Please Behave, and the requirements and decisions 
 
 Run `mise install` to install the pinned tools, then `mise run build` to render the book with mdBook and check internal links with Lychee. Open `book/docs/index.html` to browse the result.
 
-Book sources live in `src/`. Edit `src/SUMMARY.md` to change the navigation. Use `mise run test-links` to verify that a broken internal link fails the build.
+Book sources live in `src/`. Edit `src/SUMMARY.md` to change the navigation. Use `sh tests/broken-link.sh` to verify that a broken internal link fails the build.
 
 GitHub Actions builds the book on pull requests and publishes it to GitHub Pages on pushes to `main`.
