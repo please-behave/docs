@@ -20,6 +20,7 @@ The gateway never handles collector traffic. See the
 | --- | --- |
 | `GITHUB_COLLECTOR_SCOPES` | Comma-separated repository scopes. Use `owner/*` for all visible repositories of an owner and `owner/name` for an individual repository. You can mix scopes, such as `example-team/*,example-user/sample-app`. Names are case-insensitive. |
 | `GITHUB_COLLECTOR_INTERVAL_SECONDS` | Positive polling interval in whole seconds. Defaults to `300` (five minutes). |
+| `GITHUB_COLLECTOR_ACCESS_INTERVAL_SECONDS` | Positive interval in whole seconds for rereading the collaborators of each repository. Defaults to `21600` (six hours) and must not be smaller than the polling interval. The collector also reads them when it first sees a repository and after it is unarchived, and it spreads the later reads over time. |
 | `GITHUB_COLLECTOR_LEDGER_URL` | Internal HTTP or HTTPS origin, such as `http://ledger:8080`. An optional trailing slash is allowed. Omit credentials, paths, queries, and fragments. |
 | `GITHUB_COLLECTOR_TOKEN_<OWNER>` | Read-only GitHub credential for every scope of one owner. Uppercase the owner and replace hyphens with underscores. For example, `example-team` uses `GITHUB_COLLECTOR_TOKEN_EXAMPLE_TEAM`. |
 
@@ -28,6 +29,10 @@ Use a fine-grained personal access token with read-only repository permissions
 commits. Select all repositories for an owner-wide inventory or the specific
 repositories you plan to cover. The collector only sees repositories visible
 to the credential.
+
+The collector also reads the collaborators of every repository in scope and
+reports whether it is public. The cockpit derives
+[who sees what](cockpit.md#control-who-sees-what) from them.
 
 - For a personal account, create the token while signed in as that account and
   select the account as resource owner. The collector checks that the credential

@@ -18,10 +18,41 @@ with a callback at your cockpit's HTTPS origin followed by
 | `COCKPIT_GITHUB_CLIENT_SECRET` | GitHub OAuth app client secret. |
 | `COCKPIT_GITHUB_CALLBACK_URL` | The HTTPS callback URL registered with GitHub. |
 | `COCKPIT_COOKIE_KEY` | 64 random bytes encoded as 128 hex digits. Generate it with `openssl rand -hex 64` and use the same key on every instance. |
-| `COCKPIT_GITHUB_ALLOWED_IDS` | Comma-separated positive numeric GitHub user IDs, such as `12345,67890`. |
 
 Set `COCKPIT_BIND_ADDR` if the reverse proxy needs the service to listen on
 a different address than the default `127.0.0.1:8080`.
+
+## Control who sees what
+
+GitHub decides who sees what. The [collector](github-collector.md) reads the
+collaborators of every repository in its scopes, public ones included, and
+the ledger derives access from them. The cockpit has no list of users of its
+own. People who only fork a repository and contribute through pull requests
+are not collaborators.
+
+- **Sign-in:** You can sign in when you are a collaborator of any monitored
+  repository.
+- **Private and internal repositories:** You see a repository when you are
+  one of its collaborators.
+- **Public repositories:** You see a public repository when you are a
+  collaborator of it or of any other monitored repository of the same owner.
+  A repository whose visibility is unknown counts as not public and is
+  visible only to its collaborators.
+- **Other owners:** If you have no relationship to an owner, you see nothing
+  of it. Dashboard counts, lists, searches, and evidence views only cover
+  what you see. Rules and Rule Sets are visible to everyone, but their usage
+  only counts repositories you see.
+- **Monitoring:** Only an administrator of a repository can
+  [change how it is monitored](#set-how-a-repository-is-monitored).
+
+Access changes reach the cockpit with a delay. Revoking or granting
+access takes effect after the collector's
+[access refresh interval](github-collector.md#configure-the-collector), the
+next sync, and the end of your session, which lasts eight hours. Access that
+is no longer refreshed stops counting after the ledger's maximum age of 24
+hours. Without access data you see nothing. Organization owners and machine
+accounts with administrator rights count as administrators, and the effect of
+an organization's base permission on private repositories is not verified.
 
 ## Navigate the cockpit
 
@@ -36,7 +67,7 @@ repository page.
 
 ## Read the repository dashboard
 
-Open `/sign-in` and sign in with an allowed GitHub account. The dashboard
+Open `/sign-in` and sign in with a GitHub account that [has access](#control-who-sees-what). The dashboard
 shows which repositories need attention, why they need it, and what the
 ledger has received recently.
 
@@ -211,7 +242,8 @@ Not every repository fits the default health rules. A repository that only
 holds a profile README can look **Never integrated**, and a repository
 governed through another repository's pipeline can look **Overdue** because
 its own head has no direct evidence. Give such a repository a monitoring mode
-and a note that explains the exception.
+and a note that explains the exception. Only administrators of the repository
+can change them.
 
 | Mode | Dashboard and health summary | Note |
 | --- | --- | --- |

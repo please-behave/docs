@@ -109,12 +109,22 @@ finishes the push. The repository override supplies the reported identity.
 
 ## Read the attestation
 
-Return to the `compose/` directory and run an HTTP request from the
-PostgreSQL container, which shares the ledger's private network.
+The ledger answers a read only for repositories its viewer can see. See
+[Control who sees what](cockpit.md#control-who-sees-what). The example has no
+GitHub access to learn from, so give the synthetic viewer `12345` access to
+the example repository with a platform sync. Return to the `compose/`
+directory and run the requests from the PostgreSQL container, which shares
+the ledger's private network.
 
 ```sh
 cd "$compose_dir"
-docker compose exec -T postgres wget -qO- http://ledger:8080/v1/attestations/latest
+now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+docker compose exec -T postgres wget -qO- \
+  --header 'Content-Type: application/json' \
+  --post-data '{"sender":"example-collector","platform":"github","host":"git.example.org","scope":"team/compose-example","completed_at":"'"$now"'","heads":[],"inventory":[{"name":"compose-example","default_branch":"main","archived":false,"fork":false,"last_activity_at":null,"access":{"coverage":"all","read_at":"'"$now"'","users":[{"id":12345,"permission":"admin","administrator":true}]}}]}' \
+  http://ledger:8080/v1/facts/platform-syncs
+docker compose exec -T postgres wget -qO- --header 'X-Viewer-Id: 12345' \
+  http://ledger:8080/v1/attestations/latest
 ```
 
 Find the summary for `git.example.org/team/compose-example`. Its `sender` is
@@ -122,7 +132,8 @@ Find the summary for `git.example.org/team/compose-example`. Its `sender` is
 full attestation, including the `repository-readme` result.
 
 ```sh
-docker compose exec -T postgres wget -qO- http://ledger:8080/v1/attestations/ATTESTATION_ID
+docker compose exec -T postgres wget -qO- --header 'X-Viewer-Id: 12345' \
+  http://ledger:8080/v1/attestations/ATTESTATION_ID
 ```
 
 ## Optional GitHub sign-in
@@ -131,10 +142,12 @@ The cockpit starts with synthetic OAuth settings. For browser sign-in you
 need network access to GitHub, a GitHub OAuth app, and an HTTPS URL that
 serves the cockpit. Supply the settings described in
 [Configure GitHub sign-in](cockpit.md#configure-github-sign-in) for the
-client ID, client secret, registered HTTPS callback URL, cookie key, and
-allowed numeric GitHub user IDs. Set those variables in your shell and run
-`docker compose up -d cockpit` from `compose/` to apply them. Compose
-already sets the ledger URL. Open `/sign-in` at your HTTPS URL.
+client ID, client secret, registered HTTPS callback URL, and cookie key.
+Set those variables in your shell and run `docker compose up -d cockpit` from
+`compose/` to apply them. Compose already sets the ledger URL. Open
+`/sign-in` at your HTTPS URL. You can sign in when the
+[collector](#optional-github-collector) has recorded your
+[access](cockpit.md#control-who-sees-what).
 
 ## Stop the stack
 

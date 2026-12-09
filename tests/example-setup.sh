@@ -23,7 +23,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 unset COCKPIT_GITHUB_CLIENT_ID COCKPIT_GITHUB_CLIENT_SECRET COCKPIT_GITHUB_CALLBACK_URL
-unset COCKPIT_COOKIE_KEY COCKPIT_GITHUB_ALLOWED_IDS
+unset COCKPIT_COOKIE_KEY
 unset PLEASE_AGENT
 export NO_PROXY=127.0.0.1 no_proxy=127.0.0.1
 
@@ -79,6 +79,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 from uuid import UUID
@@ -90,11 +91,36 @@ latest = path + "/latest"
 opener = build_opener(ProxyHandler({}))
 
 
+viewer = "12345"
+repository = "git.example.org/team/compose-example"
+
+
 def read_ledger(endpoint):
     return json.loads(subprocess.check_output(
-        [*compose, "exec", "-T", "postgres", "wget", "-T", "5", "-qO-", "http://ledger:8080" + endpoint],
+        [*compose, "exec", "-T", "postgres", "wget", "-T", "5", "-qO-",
+         "--header", f"X-Viewer-Id: {viewer}", "http://ledger:8080" + endpoint],
         timeout=10,
     ))
+
+
+def grant_viewer_access():
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    sync = {
+        "sender": "example-collector", "platform": "github", "host": "git.example.org",
+        "scope": "team/compose-example", "completed_at": now, "heads": [],
+        "inventory": [{
+            "name": "compose-example", "default_branch": "main", "archived": False, "fork": False,
+            "last_activity_at": None,
+            "access": {"coverage": "all", "read_at": now,
+                       "users": [{"id": int(viewer), "permission": "admin", "administrator": True}]},
+        }],
+    }
+    subprocess.run(
+        [*compose, "exec", "-T", "postgres", "wget", "-T", "5", "-qO-",
+         "--header", "Content-Type: application/json", "--post-data", json.dumps(sync),
+         "http://ledger:8080/v1/facts/platform-syncs"],
+        check=True, timeout=10,
+    )
 
 
 def response_status(request):
@@ -132,6 +158,7 @@ collector_logs = subprocess.check_output(
 assert "GitHub collector started" in collector_logs, "The GitHub collector did not start"
 assert response_status(Request(gateway + "/")) == 404, "Expected HTTP 404 at the gateway root"
 assert response_status(Request(gateway + "/readyz")) == 204, "Expected HTTP 204 from gateway readiness"
+grant_viewer_access()
 subprocess.run(["git", "push", "../remote.git", "HEAD:refs/heads/main"], check=True, timeout=30)
 
 stored = read_ledger(latest)
@@ -140,7 +167,7 @@ summary = stored[0]
 attestation_id = summary["id"]
 assert UUID(attestation_id).version == 7, f"Expected a version 7 UUID, got {attestation_id!r}"
 expected = {
-    "repository": "git.example.org/team/compose-example",
+    "repository": repository,
     "commit": commit,
     "execution_points": ["pre-push"],
     "overall": "PASS",
@@ -164,7 +191,7 @@ repositories = read_ledger(overview_path)["repositories"]
 assert len(repositories) == 1, f"Expected one repository, got {repositories!r}"
 entry = repositories[0]
 assert entry["repository"] == expected["repository"], entry
-assert entry["managed"] is False and entry["state"] == "unknown", entry
+assert entry["managed"] is True and entry["state"] == "never_integrated", entry
 assert entry["latest_check"] is None, entry
 
 key = os.environ["PLEASE_GATEWAY_KEY"]
