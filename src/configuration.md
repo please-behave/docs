@@ -76,6 +76,9 @@ max_section_bytes = 10485760
 [report]
 retain_runs = 10
 
+[review]
+max_scope_files = 200
+
 [execution_points]
 custom = ["release"]
 ```
@@ -90,6 +93,7 @@ custom = ["release"]
 | `context.retain_runs` | `10` | Earlier [run contexts](#run-context) kept, 1 to 10000. |
 | `context.max_section_bytes` | `10485760` | Size limit for each part of a run context, 1024 to 1073741824. |
 | `report.retain_runs` | `10` | Saved [reports](#reports) kept, 1 to 10000. |
+| `review.max_scope_files` | `200` | Files one review may have in scope, 1 to 2000. It applies to every review of the project, including imported ones, and is independent of the 256 KiB content limit. A review above it ends as `ERROR`. |
 | `execution_points.custom` | `[]` | Names of additional execution points. Built-in names are reserved. |
 
 Enable `fail_fast_terminate_running_instances` only if your checks can be
@@ -427,7 +431,7 @@ file directly inside the review directory.
 | `review.adapter` | Optional | Named adapter profile; see above. |
 | `review.parameters` | Optional; `{}` | Adapter settings that override the profile's. |
 | `review.trigger.changed_files` | Optional | 1 to 64 patterns. The review runs only if a changed file matches, and those files are its scope. |
-| `review.include_content` | Optional; `true` | Send the current content of the files in scope. Content above 256 KiB ends the review as `ERROR` before the call. |
+| `review.include_content` | Optional; `true` | Send the current content of the files in scope. Content above 256 KiB ends the review as `ERROR` before the call. The number of files in scope is limited separately by `review.max_scope_files`. |
 | `review.include_change_set` | Optional; `false` | Send the change set of the files in scope. Above 32 KiB it ends as `ERROR` before the call. |
 | `review.context` | Optional; `[]` | Up to 32 documents, as `[[review.context]]` tables with `path` and optional `headings`. |
 
@@ -450,7 +454,7 @@ Patterns match repository-relative paths, case-sensitively with `/` as separator
 backslashes, brackets, braces and embedded `**` such as `src/**.rs` are invalid.
 Exact paths need not exist, so deleted files can trigger a review. A trigger selects
 the review and limits its scope; it does not add context documents. A review can
-cover at most 200 files. Without a trigger, any change selects the review and all
+cover at most `review.max_scope_files` files (default 200). Without a trigger, any change selects the review and all
 changed files are in scope. A review that is not selected appears in plans as omitted,
 with the reason `trigger_not_matched` or `no_changes`, and needs no adapter.
 
