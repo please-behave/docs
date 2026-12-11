@@ -6,16 +6,11 @@
 - Documentation is written in English.
 - Examples use generic placeholders and synthetic credentials. Never put real hosts, keys or machine-specific paths into them.
 - The Docker Compose example and its synthetic sender key live in `compose/`.
-  Renovate maintains the container image digest pins. Never change the pins by hand.
   Cover example setups with integration tests.
-- CI runs the Compose integration test as its own check. To run it locally, start Docker
-  with the Compose plugin and leave loopback ports 8080 and 8081 free. Run
-  `mise install` and `docker compose -f compose/compose.yaml --profile collector pull` to prepare, then
-  `sh tests/example-setup.sh` to run offline with synthetic credentials. The test prints
-  container logs on failure and removes its containers, networks, and database volume.
-- The rule and adapter examples live in `examples/`. `sh tests/rule-examples.sh` validates them against the pinned CLI, offline. Keep that test in step with the examples.
-- The mdBook sources are in `src/`, with navigation in `src/SUMMARY.md`. Use draft entries for unwritten chapters. Use relative paths for links within the book and keep diagrams as SVG files alongside the sources.
-- mise pins mdBook and Lychee, and Renovate updates the pins. Declare every other Please Behave repository that the book or the README links in `why/repository.yaml`; the `why` ruleset checks the links and anchors in the Markdown sources against it, Lychee checks the rendered book. Run `mise run build` to build into `book/docs/` and check internal links offline. Run `sh tests/broken-link.sh` to exercise the failure path.
+- The pre-push rule `example-setup-test` needs Docker with the Compose plugin, free loopback
+  ports 8080 and 8081 and the images from `docker compose -f compose/compose.yaml --profile collector pull`.
+- The rule and adapter examples live in `examples/`. Keep `tests/rule-examples.sh` in step with them.
+- Use draft entries for unwritten chapters. Use relative paths for links within the book and keep diagrams as SVG files alongside the sources.
 
 ## GitHub issues
 

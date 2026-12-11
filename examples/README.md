@@ -6,6 +6,3 @@ They use generic placeholders and synthetic values only.
 - [`adapters/`](adapters/): the dummy adapter and its profile, described in the
   [adapter guide](../src/adapters.md).
 - [`my-app/`](my-app/): an illustrative macOS project setup.
-
-`sh tests/rule-examples.sh` validates the rules and runs the dummy adapter with the
-pinned CLI, offline.
