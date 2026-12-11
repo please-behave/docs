@@ -1,5 +1,5 @@
 id = "example-setup-test"
-version = "1.0"
+version = "1.1"
 name = "Compose example test"
 description = "The Docker Compose example runs offline with synthetic credentials"
 run_at = ["pre-push"]
@@ -7,3 +7,11 @@ run_at = ["pre-push"]
 [check]
 command = "sh tests/example-setup.sh"
 timeout_seconds = 600
+
+[check.trigger]
+changed_files = [
+  "compose/**",
+  "tests/example-setup.sh",
+  "mise.toml",
+  ".please/checks/example-setup-test/**",
+]
