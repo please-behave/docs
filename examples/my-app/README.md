@@ -2,7 +2,9 @@
 
 From a macOS application's Git root, run `please init`, then copy the
 `checks/build/` and `reviews/product/` directories into the corresponding
-`.please/` directories. Set `project = "My_App"` in `.please/config.toml`.
+`.please/` directories, then rename each `rule.toml.example` to `rule.toml`.
+The files carry the `.example` suffix so that this repository does not register
+them as its own rules. Set `project = "My_App"` in `.please/config.toml`.
 Customize the Xcode project, scheme, destination and prompt before enabling.
 Run `please sync` after editing and `please run` to execute enabled rules.
 Both example rules start disabled and remain validated. They run on your machine

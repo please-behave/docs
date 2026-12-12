@@ -17,6 +17,8 @@ sed -i.bak 's/^project = .*/project = "My_App"/' .please/config.toml
 rm .please/config.toml.bak
 cp -R "$examples/my-app/checks/build" .please/checks/
 cp -R "$examples/my-app/reviews/product" .please/reviews/
+mv .please/checks/build/rule.toml.example .please/checks/build/rule.toml
+mv .please/reviews/product/rule.toml.example .please/reviews/product/rule.toml
 please sync --yes
 
 echo "Run the dummy adapter"
