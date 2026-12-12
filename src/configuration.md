@@ -53,7 +53,7 @@ to skip the question. The
 defines the recognized locations, size limits and safe paths. Documents are UTF-8
 TOML, unknown fields are rejected and symlinks inside `.please/` are not followed.
 Rule and Rule Set `version` fields identify owner-assigned versions of those
-definitions.
+definitions. See [Version rules](versioning-rules.md).
 
 ## Project settings
 
@@ -130,6 +130,7 @@ in `checks/`, a `[review]` table in `reviews/`.
 | `blocking` | Reviews only; `true` | Whether a failing review blocks success. Checks always block and must not declare it. |
 | `depends_on` | Checks only; none | Exact IDs of checks that must pass first. |
 | `parameters` | Optional | Declared [inputs](#rule-parameters). |
+| `shared_paths` | Optional | Repository files or directories outside the rule directory that the rule references with `@source/`. See [shared paths](versioning-rules.md#share-code-between-rules). |
 
 An enabled Rule needs an execution point, either its own `run_at` or one from a
 Rule Set. The [Rule definition contract](https://github.com/please-behave/cli/blob/main/why/contracts/configuration/rule.md)
@@ -138,15 +139,16 @@ define these fields in full.
 
 ### Rule version
 
-Set `version = "1.0"` in `rule.toml` to record the rule owner's version.
-Use a quoted TOML string of at most 64 characters in the form `A.B`. Each
-component is a non-negative integer written with ASCII digits and no leading
-zeros, except for zero itself. Versions compare numerically by A, then by B,
-so `"1.10"` follows `"1.2"`.
+Set `version = "1.0.0"` in `rule.toml` to record the rule owner's version.
+Use a quoted TOML string of at most 64 characters in the form `A.B` or `A.B.C`.
+Each part is a non-negative integer written with ASCII digits and no leading
+zeros, except for zero itself. `A.B` reads as `A.B.0`. Versions compare
+numerically part by part, so `"1.10.0"` follows `"1.2.0"`.
 
-Change A for a fundamental change to the rule and B for any other change.
-A version communicates the owner's judgment about the change. Execution can
-still vary with the rule's inputs, environment and tools.
+Rule Sets use the same format. See
+[Version rules](versioning-rules.md#choose-a-version) for when to raise which
+part. A version communicates the owner's judgment about the change. Execution
+can still vary with the rule's inputs, environment and tools.
 
 You can leave checks and reviews unversioned, including imported rules. To
 [register a rule version](registering-rules.md), declare a version and put a

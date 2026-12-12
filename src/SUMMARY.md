@@ -7,6 +7,7 @@
     - [Configuration](configuration.md)
     - [Running rules](running-rules.md)
     - [Register rule and Rule Set versions](registering-rules.md)
+    - [Version rules and understand verification](versioning-rules.md)
     - [Record releases](recording-releases.md)
     - [Record deployments](recording-deployments.md)
     - [Git hooks](git-hooks.md)

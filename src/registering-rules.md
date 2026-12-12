@@ -58,9 +58,11 @@ A `conflict` means the rule identity and version already exist with different
 registered details. The original registration stays in place. Assign a new
 version for the change, commit it and rerun CI. A conflict fails the command.
 
-The digest covers the rule identity, version, kind, declared name, description
-and full parsed knowledge document. For reviews it also covers the effective
-`blocking` value and the prompt. See the
+The digest covers the rule identity, version, the parsed `rule.toml`, the
+review prompt, the knowledge document, every tracked file of the rule directory
+and declared shared paths. See [what verified covers](versioning-rules.md#what-verified-covers)
+and [how to choose a version](versioning-rules.md#choose-a-version).
+See the
 [CLI registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/registration.md)
 for the complete input and failure behavior.
 

@@ -42,12 +42,12 @@ import sys
 with open(sys.argv[1], encoding="utf-8") as plan_file:
     plan = json.load(plan_file)
 rules = {rule["id"]: rule for rule in plan["scheduled"] + plan["disabled_rules"]}
-for rule_id in ("macos-build", "my-app-product"):
+for rule_id, version in (("macos-build", "1.0.0"), ("my-app-product", "1.0")):
     metadata = rules[rule_id].get("rule_metadata", {})
-    if metadata.get("version") != "1.0" or not re.fullmatch(
+    if metadata.get("version") != version or not re.fullmatch(
         r"v2:sha256:[0-9a-f]{64}", metadata.get("digest", "")
     ):
-        raise SystemExit(f"{rule_id}: expected version 1.0 and a knowledge digest")
+        raise SystemExit(f"{rule_id}: expected version {version} and a digest")
 PY
 
 if please run --at pre-push >"$log" 2>&1; then
