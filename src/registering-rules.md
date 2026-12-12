@@ -28,6 +28,20 @@ beside its definition. This applies to `.please/rule-sets/*.toml` and to
 both batches before sending either one. For example, a missing set version
 reports `Rule Set repository is missing version` for a set with ID `repository`.
 
+## Validate registration locally
+
+From the root of the checkout, run:
+
+```sh
+please register --dry-run
+```
+
+The dry run prepares the same rule, Rule Set and deployment target documents
+as registration. It requires no gateway URL or OIDC token and sends no
+requests. Both modes check the committed knowledge files against their
+schemas. An invalid document returns exit status `1` and reports the file
+path, rule or set ID, field and reason.
+
 ## Run registration in CI
 
 From the checkout root of the owning repository, pass the gateway origin
@@ -68,9 +82,9 @@ A digest mismatch means that version is registered with different content.
 Restore the registered rule definition or assign the changed rule a new
 version, commit the correction and rerun CI.
 
-The command exits with status `2` for a conflict, member failure, invalid local
-input or receipt, gateway rejection, or transport failure. For a gateway
-rejection or transport failure, see
+The command exits with status `2` for a conflict, member failure, other invalid
+local input, invalid receipt, gateway rejection, or transport failure. For a
+gateway rejection or transport failure, see
 [Diagnose a failed delivery](cli.md#diagnose-a-failed-delivery). See the
 [CLI Rule Set registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/registration.md#rule-sets).
 
