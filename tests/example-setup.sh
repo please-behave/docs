@@ -1,6 +1,50 @@
 #!/bin/sh
 set -eu
 
+if [ "${1:-}" != --under-timeout ]; then
+  exec python -I - "$0" <<'PY'
+import os
+import signal
+import subprocess
+import sys
+from contextlib import suppress
+
+process = None
+pending_signal = None
+
+
+def forward(signum, _frame=None):
+    global pending_signal
+    if process is None:
+        pending_signal = signum
+    else:
+        with suppress(ProcessLookupError):
+            os.killpg(process.pid, signum)
+
+
+for signum in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+    signal.signal(signum, forward)
+
+process = subprocess.Popen(["sh", sys.argv[1], "--under-timeout"], start_new_session=True)
+if pending_signal is not None:
+    forward(pending_signal)
+
+try:
+    status = process.wait(timeout=480)
+except subprocess.TimeoutExpired:
+    print("Compose example timed out after 8 minutes", file=sys.stderr, flush=True)
+    forward(signal.SIGTERM)
+    try:
+        process.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        forward(signal.SIGKILL)
+        process.wait()
+    sys.exit(124)
+
+sys.exit(128 - status if status < 0 else status)
+PY
+fi
+
 compose_dir=$(cd compose && pwd)
 fixture=$(mktemp -d)
 suffix=$(printf '%s' "${fixture##*.}" | LC_ALL=C tr '[:upper:]' '[:lower:]')
@@ -9,6 +53,7 @@ set -- docker compose --env-file /dev/null --profile collector \
 
 cleanup() {
   status=$?
+  trap '' HUP INT TERM
   if [ "$status" -ne 0 ]; then
     "$@" logs --no-color >&2 || true
   fi
@@ -19,6 +64,7 @@ cleanup() {
   exit "$status"
 }
 trap 'cleanup "$@"' EXIT
+trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
@@ -26,6 +72,8 @@ unset COCKPIT_GITHUB_CLIENT_ID COCKPIT_GITHUB_CLIENT_SECRET COCKPIT_GITHUB_CALLB
 unset COCKPIT_COOKIE_KEY
 unset PLEASE_AGENT
 export NO_PROXY=127.0.0.1 no_proxy=127.0.0.1
+# Let Docker allocate and bind both ports without a probe-and-bind race.
+export GATEWAY_HOST_PORT=0 COCKPIT_HOST_PORT=0
 
 cat >"$fixture/offline.yaml" <<'YAML'
 services:
@@ -40,6 +88,7 @@ GITHUB_COLLECTOR_TOKEN_EXAMPLE_TEAM=synthetic-collector-token
 ENV
 
 "$@" up -d --wait --wait-timeout 90 --pull never --no-build
+gateway_address=$("$@" port gateway 8080)
 
 cd "$fixture"
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
@@ -69,7 +118,7 @@ EOF
 please sync --yes
 git add README.md .please
 git -c user.name="Example Author" -c user.email="author@example.org" commit -m "Add example check"
-PLEASE_GATEWAY_URL=http://127.0.0.1:8080
+PLEASE_GATEWAY_URL="http://$gateway_address"
 PLEASE_GATEWAY_KEY=$(cat "$compose_dir/example-key.txt")
 export PLEASE_GATEWAY_URL PLEASE_GATEWAY_KEY
 
