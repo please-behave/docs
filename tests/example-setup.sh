@@ -204,7 +204,7 @@ assert read_ledger(overview_path)["repositories"] == [], "Expected an empty repo
 collector_logs = subprocess.check_output(
     [*compose, "logs", "--no-color", "github-collector"], text=True, timeout=10,
 )
-assert "GitHub collector started" in collector_logs, "The GitHub collector did not start"
+assert "github collector started" in collector_logs, "The GitHub collector did not start"
 assert response_status(Request(gateway + "/")) == 404, "Expected HTTP 404 at the gateway root"
 assert response_status(Request(gateway + "/readyz")) == 204, "Expected HTTP 204 from gateway readiness"
 grant_viewer_access()
