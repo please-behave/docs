@@ -2,7 +2,8 @@
 
 The cockpit shows the reported attestations held by the [ledger](ledger.md).
 See the [cockpit repository](https://github.com/please-behave/cockpit) for the
-container image and how to start the service from source.
+container image and how to start the service from source. Set `COCKPIT_LOG` to
+change the log filter, as [Logs](logs.md) describes.
 
 ## Configure GitHub sign-in
 

@@ -4,7 +4,8 @@ The gateway receives attestations from senders such as the [CLI](cli.md)
 and forwards them to the [ledger](ledger.md). Set `GATEWAY_LEDGER_URL` to the
 ledger's HTTP or HTTPS origin, for example `https://ledger.example.org`.
 See the [gateway repository](https://github.com/please-behave/gateway) for the
-container image and other settings.
+container image and other settings. Set `GATEWAY_LOG` to change the log
+filter, as [Logs](logs.md) describes.
 
 ## Authorize submissions
 

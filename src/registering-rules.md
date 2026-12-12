@@ -69,7 +69,9 @@ Restore the registered rule definition or assign the changed rule a new
 version, commit the correction and rerun CI.
 
 The command exits with status `2` for a conflict, member failure, invalid local
-input or receipt, gateway rejection, or transport failure. See the
+input or receipt, gateway rejection, or transport failure. For a gateway
+rejection or transport failure, see
+[Diagnose a failed delivery](cli.md#diagnose-a-failed-delivery). See the
 [CLI Rule Set registration contract](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/registration.md#rule-sets).
 
 The same `please register` command also

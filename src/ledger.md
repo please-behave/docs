@@ -3,7 +3,8 @@
 The ledger stores attestations in PostgreSQL. The [gateway](gateway.md) writes
 them and the [cockpit](cockpit.md) reads them. See the
 [ledger repository](https://github.com/please-behave/ledger) for the container
-image and service configuration.
+image and service configuration. Set `LEDGER_LOG` to change the log filter,
+as [Logs](logs.md) describes.
 
 ## Migrate the database and start the service
 

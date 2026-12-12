@@ -79,6 +79,53 @@ fails, and decide in your workflow how to treat a delivery failure.
 See the [publish configuration contract](https://github.com/please-behave/cli/blob/main/why/contracts/configuration/project.md#publish-settings)
 and [report contract](https://github.com/please-behave/cli/blob/main/why/contracts/report/document.md#publishing-evidence).
 
+## Diagnose a failed delivery
+
+Every diagnostic of `please publish`, `please register` and `please record`
+that results from an exchange with the gateway ends with ` (reason=<code>)` or
+` (reason=<code> request_id=<uuid>)`, starting with CLI v2.8.0. The exit status
+stays `2`. Outcomes that the receipt reports for single items and errors that
+arise before a request is sent carry no suffix.
+
+```text
+... (reason=invalid_document request_id=<uuid>)
+```
+
+The reason is the code that the gateway sent in the response header
+`X-Reason`. The CLI uses its own code when the response has none, such as for
+status `401`, which never carries a reason. The request ID is the ID that the
+gateway wrote to its log. A transport failure has no request ID. Give the
+request ID to the operator of the gateway, who can
+[follow the request](logs.md#follow-a-request) through the logs.
+
+The [Please Behave Action](#publish-from-github-actions) shows the reason and
+the request ID when the CLI release it runs provides them, starting with
+Action v2.2.0.
+
+| Reason | What it means | What to do |
+| --- | --- | --- |
+| `gateway_unreachable` | The CLI got no answer or an unreadable one. | Check the gateway origin, the network and the proxy. |
+| `unauthorized` | The gateway answered `401`. | Check that the credential is valid and, for GitHub OIDC, that the repository is allowed. |
+| `gateway_rejected` | Any other `4xx` status without a reason from the gateway. | Check the diagnostic and the gateway contract for the status. |
+| `invalid_receipt` | The answer did not pass the receipt validation. | Ask the operator to check that CLI and gateway releases fit together. |
+| `gateway_error` | Any other status without a reason from the gateway. | Retry, and ask the operator to look at the gateway log. |
+| `invalid_json` | The body is not strict JSON. | Update the CLI and rerun. |
+| `invalid_document` | The document violates its schema. | Fix the input that an earlier diagnostic names and update the CLI. |
+| `oidc_required` | An API key was used where GitHub OIDC is required. | [Authenticate with GitHub OIDC](#authenticate-with-github-oidc). |
+| `repository_mismatch` | The repository of the document differs from the verified GitHub OIDC repository. | Publish from the repository that the workflow runs in. |
+| `source_mismatch` | A registered item names a source other than the verified repository. | Register only items of this repository. |
+| `execution_point_not_allowed` | An API-key attestation has no execution points or one that is not allowed. | Use `pre-commit`, `commit-msg` or `pre-push`, or switch to GitHub OIDC. |
+| `request_timeout` | The request deadline expired before the gateway forwarded the request. | Rerun, and ask the operator about the deadline if it repeats. |
+| `body_too_large` | The body exceeds the size limit. | Reduce the size of the report or ask the operator about the limit. |
+| `rate_limited` | The allowance of the sender is exhausted. | Wait and rerun, or spread the deliveries over time. |
+| `ledger_unreachable`, `ledger_timeout`, `ledger_unexpected_response`, `signing_keys_unavailable`, `internal_error` | The gateway, its ledger or the GitHub signing keys failed. | The operator must look. Pass on the request ID. |
+
+The authoritative tables are the
+[gateway reasons](https://github.com/please-behave/gateway/blob/main/why/contracts/ingest/attestation.md#reasons-for-rejections)
+(`gateway:CON-0001`) and the
+[CLI diagnostic suffix](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/record.md#diagnostic-suffix)
+(`cli:CON-0015`). The gateway sends reasons starting with Gateway v1.0.1.
+
 ## How the cockpit verifies rule results
 
 The cockpit shows a result as **verified** when the ledger finds a registration

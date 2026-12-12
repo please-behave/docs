@@ -13,6 +13,8 @@ with outbound access to `api.github.com` and access to the ledger on the interna
 network. It sends completed syncs directly to the ledger on that network.
 The gateway never handles collector traffic. See the
 [ledger platform-sync contract](https://github.com/please-behave/ledger/blob/main/why/contracts/ingest/platform-sync.md).
+Set `GITHUB_COLLECTOR_LOG` to change the log filter, as [Logs](logs.md)
+describes.
 
 ## Configure the collector
 
