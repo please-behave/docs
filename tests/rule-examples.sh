@@ -45,7 +45,7 @@ rules = {rule["id"]: rule for rule in plan["scheduled"] + plan["disabled_rules"]
 for rule_id in ("macos-build", "my-app-product"):
     metadata = rules[rule_id].get("rule_metadata", {})
     if metadata.get("version") != "1.0" or not re.fullmatch(
-        r"v1:sha256:[0-9a-f]{64}", metadata.get("digest", "")
+        r"v2:sha256:[0-9a-f]{64}", metadata.get("digest", "")
     ):
         raise SystemExit(f"{rule_id}: expected version 1.0 and a knowledge digest")
 PY
