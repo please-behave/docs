@@ -34,7 +34,7 @@ please status
 ## See a failure
 
 Enable the failing check by setting `enabled = true` in
-`.please/checks/deliberately-failing/rule.toml`, then run it again.
+`.please/rules/checks/deliberately-failing/rule.toml`, then run it again.
 
 ```sh
 please run

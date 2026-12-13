@@ -15,19 +15,19 @@ please init >/dev/null
 echo "Validate the My_App example rules"
 sed -i.bak 's/^project = .*/project = "My_App"/' .please/config.toml
 rm .please/config.toml.bak
-cp -R "$examples/my-app/checks/build" .please/checks/
-cp -R "$examples/my-app/reviews/product" .please/reviews/
-mv .please/checks/build/rule.toml.example .please/checks/build/rule.toml
-mv .please/reviews/product/rule.toml.example .please/reviews/product/rule.toml
+cp -R "$examples/my-app/checks/build" .please/rules/checks/
+cp -R "$examples/my-app/reviews/product" .please/rules/reviews/
+mv .please/rules/checks/build/rule.toml.example .please/rules/checks/build/rule.toml
+mv .please/rules/reviews/product/rule.toml.example .please/rules/reviews/product/rule.toml
 please sync --yes
 
 echo "Run the dummy adapter"
-mkdir tools .please/adapters
+mkdir -p tools .please/adapters/dummy
 cp "$examples/adapters/dummy.py" tools/dummy-adapter.py
-cp "$examples/adapters/dummy.toml" .please/adapters/dummy.toml
+cp "$examples/adapters/dummy.toml" .please/adapters/dummy/adapter.toml
 sed -i.bak 's/^enabled = false/enabled = true/; s/^\[review\]/[review]\nadapter = "dummy"/' \
-  .please/reviews/product/rule.toml
-rm .please/reviews/product/rule.toml.bak
+  .please/rules/reviews/product/rule.toml
+rm .please/rules/reviews/product/rule.toml.bak
 printf '# My_App\n' >README.md
 git add -A
 git -c user.name=example -c user.email=example@example.invalid commit --quiet --no-verify -m 'chore: add example'

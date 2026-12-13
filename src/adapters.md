@@ -50,7 +50,7 @@ and then exits with status 2 because it performs no assessment, so every review 
 uses it ends as `ERROR`. Do not use it as a working adapter.
 
 1. Copy `dummy.py` to `tools/dummy-adapter.py` in your repository.
-2. Save `dummy.toml` as `.please/adapters/dummy.toml`.
+2. Save `dummy.toml` as `.please/adapters/dummy/adapter.toml`.
 3. Add `adapter = "dummy"` to the `[review]` table of an enabled review.
 4. Run `please sync`, then `please run`, and read the diagnostic with
    `please status --details`.
