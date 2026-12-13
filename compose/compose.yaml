@@ -63,7 +63,7 @@ services:
     networks: [default, private]
 
   github-collector:
-    image: ghcr.io/please-behave/github-collector:v1.3.1@sha256:322e2654861debbb7aaa9e3c3225584efe9ba4c9e76812e4044a02663c60c7e4
+    image: ghcr.io/please-behave/github-collector:v1.4.0@sha256:e98722e67ba82ea5e442d181f269955586ea682643e1089b12113bb3729838ca
     profiles: [collector]
     env_file:
       - path: "${GITHUB_COLLECTOR_ENV_FILE:-.env.collector}"
