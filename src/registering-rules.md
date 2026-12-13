@@ -100,7 +100,8 @@ gateway rejection or transport failure, see
 
 The same `please register` command also
 [registers deployment targets](recording-deployments.md#declare-and-register-a-target)
-after the Rule Sets.
+after the Rule Sets, and then any [governance policies](governance-policies.md#register-a-policy)
+committed in the repository.
 
 ## Register from GitHub Actions
 

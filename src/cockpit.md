@@ -237,6 +237,32 @@ the loaded entries in the browser.
 | **Deployments** | `target` (owner and name), `repository`, `evidence`. Free text searches target, repository, version, commit, and evidence. |
 | **Rules** | `kind` (`check`, `review`), `scope` (`set`, `local`). Free text searches rule names and IDs, Rule Set names and IDs, and source or bound repositories. |
 
+## Manage organization policies
+
+The **Organization policies** page lists the [governance policies](governance-policies.md)
+bound to an owner. Open it with the **Organization policies** link on a
+repository page of that owner. You see it when you can see the owner.
+
+Each binding shows the repository, branch and directory of the policy and
+links to its `policy.toml` on the code host. It also shows who bound it and
+when, and the highest registered version with its registration time, or that
+the policy is not registered yet. Below the bindings, the history lists binding
+and unbinding events, newest first, with actor and time, and loads older events
+on request.
+
+Only an
+[organization administrator](governance-policies.md#organization-administrators)
+sees the controls to change bindings:
+
+1. Choose **Bind policy**.
+2. Enter the repository, such as `github.com/example-org/governance`, the
+   branch and the directory. Use `.` for the repository root.
+3. Confirm. The page reloads the bindings and history.
+
+To remove a binding, choose **Unbind** next to it and confirm. If your
+administration has lapsed, the cockpit says so and makes no change. It reports
+an invalid source and an exhausted binding limit as well.
+
 ## Set how a repository is monitored
 
 Not every repository fits the default health rules. A repository that only

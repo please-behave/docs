@@ -6,3 +6,4 @@ They use generic placeholders and synthetic values only.
 - [`adapters/`](adapters/): the dummy adapter and its profile, described in the
   [adapter guide](../src/adapters.md).
 - [`my-app/`](my-app/): an illustrative macOS project setup.
+- [`governance/`](governance/): an example [governance policy](../src/governance-policies.md).

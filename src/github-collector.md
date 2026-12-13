@@ -46,3 +46,19 @@ reports whether it is public. The cockpit derives
 See [GitHub's token setup guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)
 and the [collector configuration requirements](https://github.com/please-behave/github-collector/blob/main/why/requirements/REQ-0001.yaml).
 To run the service locally, follow the [Docker Compose example](example-setup.md#optional-github-collector).
+
+## Read organization owners
+
+For every `owner/*` scope the collector also reads the owners of the
+organization. They are the organization administrators who
+[bind governance policies](governance-policies.md#organization-administrators)
+in the cockpit. For a personal account the account itself is the only
+administrator.
+
+Reading the owners of an organization needs a further permission on the
+credential: the organization permission **Members** (read) for fine-grained
+tokens and GitHub Apps, or the `read:org` scope for classic tokens. The
+credential must be able to read concealed as well as public members. Without
+the permission the collector cannot read the owners, and nobody administers the
+organization. The rest of the scope still syncs. The collector rereads the
+owners at the [access interval](#configure-the-collector).

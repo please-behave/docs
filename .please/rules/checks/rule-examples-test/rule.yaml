@@ -1,11 +1,11 @@
 purpose: >-
-  Keep the example rules and adapter in the documentation valid.
+  Keep the example rules, policy and adapter in the documentation valid.
 problem: >-
   Examples that the pinned CLI rejects mislead readers.
 value: >-
-  Documented rules and adapters work with the current CLI.
+  Documented rules, policies and adapters work with the current CLI.
 conditions:
-  - statement: The example rules validate and the dummy adapter runs offline.
+  - statement: The example rules and policy validate and the dummy adapter runs offline.
     rationale: Examples are only useful when the shipped CLI accepts them.
 success_criteria:
   - A failing test fails the rule and a passing test passes it.

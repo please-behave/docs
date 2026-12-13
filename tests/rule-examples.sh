@@ -50,6 +50,23 @@ for rule_id, version in (("macos-build", "1.0.0"), ("my-app-product", "1.0")):
         raise SystemExit(f"{rule_id}: expected version {version} and a digest")
 PY
 
+echo "Validate the example policy in a repository without .please"
+governance=$(mktemp -d)
+trap 'rm -rf "$fixture" "$log" "$governance"' EXIT
+(
+  cd "$governance"
+  git init --quiet --template= --initial-branch=main
+  git remote add origin https://git.example.invalid/team/governance.git
+  mkdir policies
+  cp "$examples/governance/policy.toml" policies/
+  git add -A
+  git -c user.name=example -c user.email=example@example.invalid commit --quiet --no-verify -m 'chore: add policy'
+  please register --dry-run >"$log" 2>&1
+) || {
+  cat "$log" >&2
+  exit 1
+}
+
 if please run --at pre-push >"$log" 2>&1; then
   cat "$log" >&2
   echo "Expected the dummy adapter review to end as ERROR" >&2
@@ -61,4 +78,4 @@ if ! grep -Fq "my-app-product · ERROR" "$log" ||
   exit 1
 fi
 
-echo "The example rules validate and the dummy adapter ends as ERROR"
+echo "The example rules and policy validate and the dummy adapter ends as ERROR"

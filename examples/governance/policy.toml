@@ -1,0 +1,30 @@
+kind = "please-behave/policy"
+format = 2
+version = "1.0"
+
+[classes.everyone]
+type = "all"
+
+[classes.mobile]
+type = "attribute"
+name = "team"
+values = ["mobile", "web"]
+
+[classes.pilots]
+type = "repositories"
+repositories = ["github.com/example-org/sample-app"]
+
+[[assignments]]
+rule_set = { source = "github.com/example-org/standards", path = "sets/lint", id = "lint" }
+classes = ["everyone"]
+stages = [
+  { date = "2027-01-01", minimum_version = "1.0" },
+  { date = "2027-04-01", minimum_version = "1.2" },
+]
+
+[[assignments]]
+rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
+classes = ["mobile", "pilots"]
+stages = [
+  { date = "2027-02-01", minimum_version = "2.0" },
+]
