@@ -1,8 +1,8 @@
 # Illustrative My_App setup
 
 From a macOS application's Git root, run `please init`, then copy the
-`checks/build/` and `reviews/product/` directories into the corresponding
-`.please/` directories, then rename each `rule.toml.example` to `rule.toml`.
+`rules/checks/build/` and `rules/reviews/product/` directories into the corresponding
+directories under `.please/rules/`. Rename each `rule.toml.example` to `rule.toml`.
 The files carry the `.example` suffix so that this repository does not register
 them as its own rules. Set `project = "My_App"` in `.please/config.toml`.
 Customize the Xcode project, scheme, destination and prompt before enabling.

@@ -1,3 +1,5 @@
+kind = "please-behave/rule"
+format = 2
 id = "example-setup-test"
 version = "1.2"
 name = "Compose example test"
@@ -13,5 +15,5 @@ changed_files = [
   "compose/**",
   "tests/example-setup.sh",
   "mise.toml",
-  ".please/checks/example-setup-test/**",
+  ".please/rules/checks/example-setup-test/**",
 ]

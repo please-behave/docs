@@ -2,7 +2,7 @@
 
 This page takes you from an empty Git repository to a first saved report. You
 need Git and the [Please Behave CLI](https://github.com/please-behave/cli/releases)
-0.20.0 or later on your `PATH`. A repository without a commit, as created by
+3.1.0 or later on your `PATH`. A repository without a commit, as created by
 `git init`, is enough.
 
 ## First run
@@ -16,7 +16,8 @@ please run
 please status
 ```
 
-- `please init` creates the `.please/` directory with a starter setup: one
+- `please init` creates the [format 2 layout](configuration.md#files-and-validation)
+  under `.please/` with one
   enabled check that passes, one disabled check that fails on purpose and one
   disabled review. It stops with exit code 2 and writes nothing if `.please/`
   already exists. It stages and commits nothing.

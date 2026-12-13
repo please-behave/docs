@@ -28,6 +28,8 @@ governance-rules/
 `repository/ruleset.toml`:
 
 ```toml
+kind = "please-behave/rule-set"
+format = 2
 id = "repository"
 description = "General repository governance"
 run_at = ["pre-push", "check"]
@@ -37,6 +39,8 @@ rules = ["rules/checks/readme"]
 `releasable-software/ruleset.toml`:
 
 ```toml
+kind = "please-behave/rule-set"
+format = 2
 id = "releasable-software"
 description = "Release documentation"
 run_at = ["pre-push", "release"]
@@ -46,6 +50,8 @@ rules = ["rules/checks/readme", "rules/checks/changelog"]
 `rules/checks/readme/rule.toml`:
 
 ```toml
+kind = "please-behave/rule"
+format = 2
 id = "repository-readme"
 description = "Require the consumer README"
 
@@ -62,6 +68,8 @@ test -s README.md
 `rules/checks/changelog/rule.toml`:
 
 ```toml
+kind = "please-behave/rule"
+format = 2
 id = "release-changelog"
 description = "Require the consumer changelog"
 
@@ -76,7 +84,10 @@ test -s CHANGELOG.md
 ```
 
 A Rule Set uses the same fields as a [local one](configuration.md#rule-sets),
-including the optional `name` display label. Imports use these conventions:
+including the optional `name` display label. Add a
+[document header](configuration.md#document-headers) to new shared definitions.
+During the format 1 compatibility window, the CLI also accepts imported
+definitions without headers. Imports use these conventions:
 
 - `rules` entries are Rule directories relative to the **repository root**, not
   Rule IDs and not paths relative to the set. Each directory must sit directly
@@ -115,6 +126,8 @@ Declare imports in `.please/config.toml`; no other file may contain them. This
 consumer imports both sets above and declares the custom point they use:
 
 ```toml
+kind = "please-behave/project"
+format = 2
 project = "My_App"
 
 [execution_points]
@@ -275,12 +288,13 @@ definitions of one ID, also from different commits, share that profile.
 ### Profiles shipped with a Rule Set
 
 A set directory may carry complete named profiles in `adapters/<id>.toml` beside its
-`ruleset.toml`. They use the fields, defaults and limits of local profiles, and all of
+`ruleset.toml`. This is the location for profiles bundled with an imported set.
+They use the fields, defaults and limits of local profiles, and all of
 them are validated, including unused ones. A review selects one with
 `adapter = "quality"` in its `[review]` table. The profile must sit in the directory
 of the set that the review comes from; otherwise `please sync` fails with
-`unknown adapter profile`. Reviews without `adapter` keep your default
-`.please/adapter.toml`. An adapter-profile-only set may use `rules = []`, but it
+`unknown adapter profile`. Reviews without `adapter` use the project's
+`default_adapter` when configured. An adapter-profile-only set may use `rules = []`, but it
 still needs `id`, `description` and a nonempty `run_at`.
 
 ### Independent profile packages
@@ -307,6 +321,8 @@ ref = "v1.2.0"
 The directory contains a normal `adapter.toml`:
 
 ```toml
+kind = "please-behave/adapter"
+format = 2
 command = "python3"
 args = ["@adapter/adapter.py"]
 timeout_seconds = 70
@@ -316,7 +332,8 @@ executables = ["python3"]
 env = ["QUALITY_API_KEY"]
 ```
 
-No file is copied into your project, so you need no `.please/adapters/quality.toml`.
+The CLI loads the profile from the import. Select it as `quality` in a review
+or in the project's `default_adapter`.
 Only packages imported this way may use references in `command`, `args` and
 `requirements.executables`: `@adapter/` is the package directory, `@source/` the root of
 its repository and `@repo/` your project root. `@@` writes a literal leading `@`.

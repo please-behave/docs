@@ -95,10 +95,12 @@ export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 git init --bare --template= --initial-branch=main remote.git
 git init --template= --initial-branch=main work
 cd work
-mkdir -p .please/checks/readme
+mkdir -p .please/rules/checks/readme
 printf '# Example project\n' >README.md
 
 cat >.please/config.toml <<'EOF'
+kind = "please-behave/project"
+format = 2
 project = "Compose example"
 
 [publish]
@@ -106,7 +108,9 @@ run_at = ["pre-push"]
 repository = "git.example.org/team/compose-example"
 EOF
 
-cat >.please/checks/readme/rule.toml <<'EOF'
+cat >.please/rules/checks/readme/rule.toml <<'EOF'
+kind = "please-behave/rule"
+format = 2
 id = "repository-readme"
 description = "Require a nonempty README"
 run_at = ["pre-push"]
@@ -229,7 +233,7 @@ detail = read_ledger(f"{path}/{attestation_id}")
 verification = {"status": "unverified", "reason": "unregistered"}
 rule = {
     "source": expected["repository"],
-    "path": ".please/checks/readme",
+    "path": ".please/rules/checks/readme",
     "id": "repository-readme",
 }
 assert detail == {

@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - '.please/checks/**/rule.toml'
-      - '.please/checks/**/rule.yaml'
+      - '.please/rules/checks/**/rule.toml'
+      - '.please/rules/checks/**/rule.yaml'
       - '.please/config.toml'
       - '.github/workflows/register-rules.yml'
   workflow_dispatch:

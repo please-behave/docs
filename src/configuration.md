@@ -23,20 +23,22 @@ results. `please help` lists all commands and options.
 
 ## Files and validation
 
-Configuration has a fixed layout:
+CLI 3.1.0 introduced configuration format 2. `please init` creates this layout:
 
 ```text
 .please/
   config.toml                 project settings and imports (required)
-  adapter.toml                default adapter profile
-  adapters/quality.toml       named adapter profile
-  checks/readme/
+  adapters/quality/
+    adapter.toml              named adapter profile
+  rules/checks/readme/
     rule.toml                 one check per directory
-    index.sh                  supporting files sit beside the Rule
-  reviews/architecture/
+    index.sh                  supporting files sit beside the definition
+  rules/reviews/architecture/
     rule.toml                 one review per directory
     prompt.md
-  rule-sets/repository.toml   one Rule Set per file
+  rulesets/repository/
+    ruleset.toml              one Rule Set per directory
+    ruleset.yaml              knowledge document for registration
   reports/1.json              saved results, written by `please run`
 ```
 
@@ -52,15 +54,66 @@ to skip the question. The
 [discovery contract](https://github.com/please-behave/cli/blob/main/why/contracts/configuration/discovery.md)
 defines the recognized locations, size limits and safe paths. Documents are UTF-8
 TOML, unknown fields are rejected and symlinks inside `.please/` are not followed.
-Rule and Rule Set `version` fields identify owner-assigned versions of those
-definitions. See [Version rules](versioning-rules.md).
+
+### Document headers
+
+Put `kind` and `format = 2` at the top level, before any TOML table, in
+`config.toml` and every local definition in the format 2 layout.
+
+| Document | `kind` |
+| --- | --- |
+| `config.toml` | `please-behave/project` |
+| `rule.toml` (check or review) | `please-behave/rule` |
+| `ruleset.toml` | `please-behave/rule-set` |
+| `adapter.toml` | `please-behave/adapter` |
+
+Use the integer `2` for `format`. The project document selects the layout.
+Rule and Rule Set `version` fields identify [owner-assigned versions](versioning-rules.md).
+The CLI excludes the header from Rule and Rule Set digests.
+
+### Migrate from format 1
+
+A project with no `format` in `.please/config.toml`, or with `format = 1`,
+uses the legacy layout. The CLI accepts format 1 until the next major release.
+Make the following changes together, since the CLI rejects a mix of layouts.
+
+1. Move each check and review directory from `.please/checks/` or
+   `.please/reviews/` to `.please/rules/checks/` or `.please/rules/reviews/`.
+   Include the scripts, prompts and any `rule.yaml` files.
+2. Move each `.please/rule-sets/<id>.toml` to
+   `.please/rulesets/<id>/ruleset.toml`. For registration, put a
+   `ruleset.yaml` beside each definition, using the knowledge for that set from
+   the legacy shared `.please/rule-sets/ruleset.yaml`. Replace each member's
+   Rule ID with its repository-relative directory, for example
+   `".please/rules/checks/readme"`. For a member table, replace the value of
+   `id` with that path and keep its `run_at` override.
+3. Move each `.please/adapters/<name>.toml` to
+   `.please/adapters/<name>/adapter.toml`. If you have a default
+   `.please/adapter.toml`, move it to a profile directory with an unused name,
+   for example `.please/adapters/default/adapter.toml`, and add
+   `default_adapter = "default"` at the top level of `.please/config.toml`.
+4. Add the [document headers](#document-headers) to the project and its local
+   definitions. Update references to moved paths in commands, trigger patterns
+   and CI workflows. Rule-relative references such as `@rule/index.sh` still
+   resolve inside the moved directory. Remove the legacy directories and any
+   remaining legacy configuration files after migrating their contents.
+5. Run `please sync --yes` and preview the assignments with
+   `please run --at pre-push --plan`. If you register versions, commit the
+   migration and run `please register --dry-run` before
+   [registering in CI](registering-rules.md#run-registration-in-ci).
+
+Moved Rules and Rule Sets have new registered identities because their paths
+changed. Prior registrations and published results keep their old identities.
+See [registration outcomes](registering-rules.md#run-registration-in-ci).
 
 ## Project settings
 
-`.please/config.toml` is the only required file. `please init` writes all
-settings with their defaults; every table and field except `project` is optional.
+`.please/config.toml` is the only required file. A format 2 project needs
+the header and a `project` label. Other settings are optional.
 
 ```toml
+kind = "please-behave/project"
+format = 2
 project = "My_App"
 max_display_files = 5
 
@@ -86,6 +139,7 @@ custom = ["release"]
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `project` | Required | Display label shown in plans and reports. |
+| `default_adapter` | None | Name of a local or imported [adapter profile](#configure-an-adapter-profile) for reviews without an explicit profile. |
 | `max_display_files` | `5` | Changed paths that `please status` lists, 1 to 5. |
 | `execution.max_parallel` | `4` | Checks that run at the same time. Use `1` for serial execution. `--max-parallel` overrides it for one run. |
 | `execution.fail_fast_terminate_running_instances` | `false` | With `run --fail-fast`, stop checks that are still running instead of letting them finish. |
@@ -115,7 +169,8 @@ deploys software. See [Declare and register a target](recording-deployments.md#d
 
 ## Rules
 
-Each Rule lives in its own directory below `checks/` or `reviews/` and is defined
+Each local Rule lives in its own directory below `.please/rules/checks/` or
+`.please/rules/reviews/` and is defined
 by a `rule.toml`. The directory kind must match the implementation: a `[check]` table
 in `checks/`, a `[review]` table in `reviews/`.
 
@@ -156,9 +211,11 @@ You can leave checks and reviews unversioned, including imported rules. To
 
 ### Add a check
 
-Create `.please/checks/readme/rule.toml`:
+Create `.please/rules/checks/readme/rule.toml`:
 
 ```toml
+kind = "please-behave/rule"
+format = 2
 id = "repository-readme"
 description = "Require a nonempty README"
 run_at = ["pre-push", "check"]
@@ -167,7 +224,7 @@ run_at = ["pre-push", "check"]
 command = "sh @rule/index.sh"
 ```
 
-Create `.please/checks/readme/index.sh`:
+Create `.please/rules/checks/readme/index.sh`:
 
 ```sh
 #!/bin/sh
@@ -353,11 +410,12 @@ after all checks, one adapter call per review.
 
 Please Behave talks to AI providers only through adapters, which are external
 programs that speak a versioned JSON protocol. It ships no adapter and chooses none.
-Install or write one, then describe how to start it in
-`.please/adapter.toml`, the project default, or in a named profile such as
-`.please/adapters/quality.toml`:
+Install or write one, then describe how to start it in a named profile such as
+`.please/adapters/quality/adapter.toml`:
 
 ```toml
+kind = "please-behave/adapter"
+format = 2
 command = "python3"
 args = ["tools/review-adapter.py"]
 timeout_seconds = 180
@@ -387,11 +445,12 @@ like checks: they run with your permissions, and Please Behave neither installs
 their dependencies nor sandboxes them. Protecting your project from what an adapter
 does is the job of the adapter and its AI provider.
 
-A named profile uses its filename stem as its ID: 1 to 80 ASCII letters, digits,
-hyphens or underscores, not starting with `please-`. A review selects it with
-`adapter = "quality"` in its `[review]` table; without that it uses
-`.please/adapter.toml`. A selected, enabled review that finds neither is blocked.
-Unknown profile names fail even for disabled reviews.
+A local profile uses its directory name as its ID. Use 1 to 80 ASCII letters,
+digits, hyphens or underscores and avoid the reserved prefix `please-`. Select
+it for one review with `adapter = "quality"` in its `[review]` table, or set
+`default_adapter = "quality"` at the top level of `.please/config.toml` for
+reviews without an explicit selection. A selected, enabled review without a
+profile is blocked. Unknown profile names fail even for disabled reviews.
 
 A review can override profile settings in `[review.parameters]`. Matching keys win,
 and nested tables and arrays are replaced as a whole. Requirements are checked
@@ -404,9 +463,11 @@ provides a dummy adapter. The dummy performs no assessment and always ends as
 
 ### Add a review
 
-Create `.please/reviews/architecture/rule.toml`:
+Create `.please/rules/reviews/architecture/rule.toml`:
 
 ```toml
+kind = "please-behave/rule"
+format = 2
 id = "architecture-review"
 description = "Review architectural consistency"
 blocking = false
@@ -416,7 +477,7 @@ run_at = ["pre-push"]
 prompt = "prompt.md"
 ```
 
-Create `.please/reviews/architecture/prompt.md`:
+Create `.please/rules/reviews/architecture/prompt.md`:
 
 ```markdown
 Compare the implementation with the project's documented architectural boundaries.
@@ -447,7 +508,7 @@ configuration errors and damaged imports always do.
 
 ```toml
 [review.trigger]
-changed_files = ["src/**", "why/decisions/**", ".please/reviews/architecture/prompt.md"]
+changed_files = ["src/**", "why/decisions/**", ".please/rules/reviews/architecture/prompt.md"]
 ```
 
 Patterns match repository-relative paths, case-sensitively with `/` as separator.
@@ -526,16 +587,19 @@ file and 64 KiB of selected text. Paths must stay inside the repository.
 
 ## Rule Sets
 
-A Rule Set assigns Rules to execution points. Create `.please/rule-sets/repository.toml`:
+A Rule Set assigns Rules to execution points. Create
+`.please/rulesets/repository/ruleset.toml`:
 
 ```toml
+kind = "please-behave/rule-set"
+format = 2
 id = "repository"
 name = "Repository governance"
 description = "General repository governance"
 run_at = ["pre-push", "check"]
 rules = [
-  "repository-readme",
-  { id = "architecture-review", run_at = ["check"] },
+  ".please/rules/checks/readme",
+  { id = ".please/rules/reviews/architecture", run_at = ["check"] },
 ]
 ```
 
@@ -546,7 +610,7 @@ rules = [
 | `version` | Optional | Owner-assigned set version in the [Rule version format](#rule-version). Required for registration. |
 | `description` | Required | What the set is for. |
 | `run_at` | Required | Execution points of the set. |
-| `rules` | Required | Rule references, empty allowed. Local sets use Rule IDs; sets of an [import](external-rule-sets.md#import-rule-sets) use Rule directories. |
+| `rules` | Required | Member Rule directories relative to the repository root. An empty list is allowed. |
 
 CLI v0.23.0 introduced display names for local and imported Rule Sets. The set
 ID remains the technical identifier. Changing the label preserves references,
@@ -554,8 +618,8 @@ selection, ordering, execution and rule digests.
 See the [display name contract](https://github.com/please-behave/cli/blob/main/why/contracts/configuration/discovery.md#rule-set-display-names)
 and the [registration guide](registering-rules.md#prepare-the-repository).
 
-A reference is a string or a table with `id` and an optional `run_at` that
-replaces the set's list for this reference, as `architecture-review` does above.
+A reference is a directory path string or a table with the path in `id` and an
+optional `run_at` that replaces the set's list for this member.
 Lists are never merged. Unknown or duplicate points and empty overrides are errors,
 even for disabled Rules.
 

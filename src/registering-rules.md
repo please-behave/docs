@@ -23,8 +23,9 @@ to fail before sending the batch.
 For each Rule Set your repository defines, declare an owner-assigned
 [`version`](configuration.md#rule-sets) and commit a
 [`ruleset.yaml` knowledge document](https://github.com/please-behave/cli/tree/main/why/contracts/rule-knowledge)
-beside its definition. This applies to `.please/rule-sets/*.toml` and to
-`ruleset.toml` files anywhere in the repository. The CLI checks the inputs for
+beside its definition. This applies to local definitions in
+`.please/rulesets/<id>/ruleset.toml` and shared `ruleset.toml` files elsewhere
+in the repository. The CLI checks the inputs for
 both batches before sending either one. For example, a missing set version
 reports `Rule Set repository is missing version` for a set with ID `repository`.
 
@@ -58,6 +59,10 @@ A `conflict` means the rule identity and version already exist with different
 registered details. The original registration stays in place. Assign a new
 version for the change, commit it and rerun CI. A conflict fails the command.
 
+The directory path is part of a Rule's registered identity. The first
+registration after a [move to format 2](configuration.md#migrate-from-format-1)
+reports `created` even if you keep the Rule's ID and version.
+
 The digest covers the rule identity, version, the parsed `rule.toml`, the
 review prompt, the knowledge document, every tracked file of the rule directory
 and declared shared paths. See [what verified covers](versioning-rules.md#what-verified-covers)
@@ -77,6 +82,9 @@ For each set, the CLI reports `created` for a new registration or `unchanged`
 for an existing matching registration. A `conflict` means the set version is
 already registered with a different digest. Assign a new set version for the
 change, commit it and rerun CI.
+Moving a Rule Set into its own format 2 directory also changes its registered
+identity. The first registration at the new path reports `created` once the
+member versions are registered.
 
 An `invalid_members` outcome identifies the set and lists each failing member
 by ID, version and path. An unregistered version needs a rule registration.
@@ -120,7 +128,7 @@ jobs:
           persist-credentials: false
       - uses: please-behave/action@<action-commit-sha>
         with:
-          version: v2.2.0
+          version: v3.1.0
           checks-only: 'true'
           gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
           register: 'true'

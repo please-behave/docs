@@ -1,7 +1,7 @@
 kind = "please-behave/adapter"
 format = 2
 # Copy the script to tools/dummy-adapter.py in the consumer repository.
-# Save this definition as .please/adapters/dummy/adapter.toml; select adapter = "dummy".
+# Save this definition as .please/adapters/dummy/adapter.toml.
 command = "python3"
 args = ["tools/dummy-adapter.py"]
 timeout_seconds = 10

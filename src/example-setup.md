@@ -3,7 +3,7 @@
 Run the gateway, ledger, cockpit, and PostgreSQL locally, then send a Git-hook
 attestation and read it back from the ledger. You need Docker with the
 `docker compose` plugin, Git, and [Please Behave CLI](https://github.com/please-behave/cli/releases)
-2.2.0 or later on your `PATH`. The first startup downloads images. The
+3.1.0 or later on your `PATH`. The first startup downloads images. The
 reporting and read steps use the local stack and synthetic credentials.
 The [optional GitHub collector](#optional-github-collector) adds repository
 inventory and observed heads when you supply a read-only GitHub token.
@@ -75,13 +75,15 @@ example_remote=$(mktemp -d)
 git init --bare --initial-branch=main "$example_remote"
 cd "$example_repo"
 git init --initial-branch=main
-mkdir -p .please/checks/readme
+mkdir -p .please/rules/checks/readme
 
 cat > README.md <<'EOF'
 # Example project
 EOF
 
 cat > .please/config.toml <<'EOF'
+kind = "please-behave/project"
+format = 2
 project = "Compose example"
 
 [publish]
@@ -89,7 +91,9 @@ run_at = ["pre-push"]
 repository = "git.example.org/team/compose-example"
 EOF
 
-cat > .please/checks/readme/rule.toml <<'EOF'
+cat > .please/rules/checks/readme/rule.toml <<'EOF'
+kind = "please-behave/rule"
+format = 2
 id = "repository-readme"
 description = "Require a nonempty README"
 run_at = ["pre-push"]

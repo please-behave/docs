@@ -8,7 +8,7 @@ deadline and output limits, and it ships no adapter.
 
 Describe the adapter in an
 [adapter profile](configuration.md#configure-an-adapter-profile) and select the
-profile in a review, or set a project default. This guide covers CLI 0.20.0. The
+profile in a review, or set `default_adapter` in `.please/config.toml`. The
 binding definitions are the contracts in the CLI repository; if this guide and a
 contract differ, the contract is right:
 
@@ -50,7 +50,7 @@ and then exits with status 2 because it performs no assessment, so every review 
 uses it ends as `ERROR`. Do not use it as a working adapter.
 
 1. Copy `dummy.py` to `tools/dummy-adapter.py` in your repository.
-2. Save `dummy.toml` as `.please/adapters/dummy/adapter.toml`.
+2. Copy `dummy/adapter.toml` to `.please/adapters/dummy/adapter.toml`.
 3. Add `adapter = "dummy"` to the `[review]` table of an enabled review.
 4. Run `please sync`, then `please run`, and read the diagnostic with
    `please status --details`.

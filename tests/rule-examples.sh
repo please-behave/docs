@@ -15,16 +15,16 @@ please init >/dev/null
 echo "Validate the My_App example rules"
 sed -i.bak 's/^project = .*/project = "My_App"/' .please/config.toml
 rm .please/config.toml.bak
-cp -R "$examples/my-app/checks/build" .please/rules/checks/
-cp -R "$examples/my-app/reviews/product" .please/rules/reviews/
+cp -R "$examples/my-app/rules/checks/build" .please/rules/checks/
+cp -R "$examples/my-app/rules/reviews/product" .please/rules/reviews/
 mv .please/rules/checks/build/rule.toml.example .please/rules/checks/build/rule.toml
 mv .please/rules/reviews/product/rule.toml.example .please/rules/reviews/product/rule.toml
 please sync --yes
 
 echo "Run the dummy adapter"
-mkdir -p tools .please/adapters/dummy
+mkdir -p tools .please/adapters
 cp "$examples/adapters/dummy.py" tools/dummy-adapter.py
-cp "$examples/adapters/dummy.toml" .please/adapters/dummy/adapter.toml
+cp -R "$examples/adapters/dummy" .please/adapters/
 sed -i.bak 's/^enabled = false/enabled = true/; s/^\[review\]/[review]\nadapter = "dummy"/' \
   .please/rules/reviews/product/rule.toml
 rm .please/rules/reviews/product/rule.toml.bak
