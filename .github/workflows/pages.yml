@@ -21,7 +21,7 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           experimental: true
-          version: 2026.12.3
+          version: 2026.12.4
       - name: Build the book and check internal links
         run: mise run build
       - name: Test broken link detection
