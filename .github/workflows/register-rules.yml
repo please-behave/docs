@@ -8,6 +8,12 @@ on:
       - '.please/rules/checks/**/rule.yaml'
       - '.please/config.toml'
       - '.github/workflows/register-rules.yml'
+  pull_request:
+    paths:
+      - '.please/rules/checks/**/rule.toml'
+      - '.please/rules/checks/**/rule.yaml'
+      - '.please/config.toml'
+      - '.github/workflows/register-rules.yml'
   workflow_dispatch:
 
 permissions:
