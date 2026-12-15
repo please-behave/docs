@@ -27,6 +27,16 @@ type = "attribute"
 name = "team"
 values = ["mobile", "web"]
 
+[classes.production]
+type = "attribute"
+name = "tier"
+values = ["production"]
+
+[classes.regulated]
+type = "attribute"
+name = "regulated"
+values = ["true"]
+
 [classes.pilots]
 type = "repositories"
 repositories = ["github.com/example-org/sample-app"]
@@ -45,6 +55,14 @@ classes = ["mobile", "pilots"]
 stages = [
   { date = "2027-02-01", minimum_version = "2.0" },
 ]
+
+[[assignments]]
+rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
+classes = ["production", "regulated"]
+stages = [
+  { date = "2027-03-01", minimum_version = "2.0" },
+  { date = "2027-06-01", minimum_version = "2.1" },
+]
 ```
 
 The header declares `kind = "please-behave/policy"`, `format = 2` and the
@@ -60,6 +78,9 @@ policy and is independent of the Rule Set versions it names.
 | `all` | Every repository of the owner. | None. |
 | `attribute` | Repositories whose attribute has one of the listed values. On GitHub, attributes are custom properties. | `name` and a nonempty `values` list. |
 | `repositories` | The listed repositories. | A nonempty `repositories` list of normalized repository identities, such as `github.com/example-org/sample-app`. |
+
+[Evaluate compliance](#evaluate-compliance) explains how the ledger matches
+these selectors.
 
 ### Assignments and stages
 
@@ -195,6 +216,82 @@ and the ledger keeps them with the time of the reading. A list older than the
 [24-hour limit](cockpit.md#control-who-sees-what) grants nobody administration.
 Where the collector cannot read the owners, nobody administers the organization
 and nobody can bind or unbind a policy until it can.
+
+## Evaluate compliance
+
+The ledger evaluates every repository of an owner against the policies bound
+to that owner, each at its highest registered version, at the current time in
+UTC. A policy that several owners bind applies to each owner's own
+repositories only.
+
+### Which repositories a class selects
+
+- `all` selects every repository of the owner.
+- An `attribute` class selects a repository when its property `name` has one
+  of the listed `values`. For a multi-select property, one value in common with
+  the list is enough. Comparison is exact and case-sensitive. A true/false
+  property compares as the text `true` or `false`, as in the class `regulated`
+  of the example.
+- A `repositories` list selects the repositories it names.
+
+Forks count only when a `repositories` list names them; `all` and `attribute`
+classes skip them. Archived repositories are in no scope. While the
+[collector](github-collector.md#read-custom-properties) cannot read the custom
+properties of an organization, its attribute classes select nothing.
+
+A repository in the scope of several assignments for the same Rule Set must
+reach the highest minimum version in force among them: the strictest minimum
+wins. Announced stages combine the same way, date by date. In the example, a
+production repository of the mobile team needs `security` 2.0 from
+2027-02-01 and 2.1 from 2027-06-01.
+
+### Outcomes
+
+The ledger evaluates every Rule Set that a stage in force requires against the
+repository's newest attestation that includes `check`, the same evidence the
+cockpit uses for completed Rule Sets. A bound Rule Set version is complete when
+it is registered and every member rule that applies to the repository passed:
+
+| Outcome | Meaning |
+| --- | --- |
+| **No evidence** | The repository has no attestation that includes `check`. |
+| **Missing** | That attestation does not bind the Rule Set at `check`. |
+| **Outdated** | It binds the Rule Set in a version lower than the minimum. |
+| **Failing** | The version is sufficient, but the Rule Set is not complete, or the version is not registered. |
+| **Met** | The version is sufficient and the Rule Set is complete. |
+
+Each announced stage is evaluated the same way and reported as **Ready** or
+**Not ready**. It is a preview: an announced stage never counts against a
+repository.
+
+### Effect on repository health
+
+Every outcome other than **Met** for a stage in force is a policy finding. It
+makes the repository's [health](cockpit.md#repository-health) **Failed**, and
+**Needs attention** gives the first unmet Rule Set with its outcome as the
+reason.
+
+- The monitoring mode **Lenient** does not suppress policy findings. A
+  repository cannot relax a requirement of its organization.
+- **Ignored** keeps the repository out of the dashboard as before. Its page
+  still shows the policy state.
+
+### Roll out a policy
+
+A stage whose date has already passed is in force from the moment you bind or
+register it, and every repository in its scope that does not meet it turns red
+at once. Roll out with an announced stage instead:
+
+1. Add the assignment with a stage dated a few weeks ahead, register the
+   policy and bind it, as described above.
+2. Watch readiness for the announced stage on the
+   [Policies page](cockpit.md#follow-policy-compliance) and on each
+   [repository page](cockpit.md#see-what-a-policy-requires-of-a-repository).
+   Teams update their Rule Set bindings while the stage is only a preview.
+3. When the date arrives, the stage comes into force. Repositories that are
+   not ready by then get a policy finding.
+4. Raise the requirement later with a further stage on the same assignment.
+   The previous stage stays in force until the new date.
 
 ## Bounds
 

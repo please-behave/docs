@@ -62,3 +62,18 @@ credential must be able to read concealed as well as public members. Without
 the permission the collector cannot read the owners, and nobody administers the
 organization. The rest of the scope still syncs. The collector rereads the
 owners at the [access interval](#configure-the-collector).
+
+## Read custom properties
+
+For every `owner/*` scope of an organization the collector also reads the
+custom property values of its repositories. Policy classes of type
+[`attribute`](governance-policies.md#which-repositories-a-class-selects)
+select repositories by them. A personal account has no custom properties.
+
+Reading them needs the organization permission **Custom properties** (read)
+for fine-grained tokens and GitHub Apps. A classic token needs membership in
+the organization. Without the permission the properties stay unknown, attribute
+classes select nothing, and the organization's
+[Policies page](cockpit.md#follow-policy-compliance) flags those classes. The
+rest of the scope still syncs. The collector rereads the properties at the
+[access interval](#configure-the-collector).

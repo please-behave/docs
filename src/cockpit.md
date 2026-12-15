@@ -97,8 +97,10 @@ excluded from the overview.
 | **Overdue** | The grace period has elapsed. | Warning until the final step, then Failed |
 
 For a known state, a **FAIL** or **ERROR** verdict makes the repository's
-health **Failed**. Only attestations that include `check` count toward
-repository status, commit evidence, and Rule Set completeness. The newest
+health **Failed**, and so does a
+[policy finding](governance-policies.md#effect-on-repository-health): a Rule
+Set that a policy stage in force requires and the repository does not meet.
+Only attestations that include `check` count toward repository status, commit evidence, and Rule Set completeness. The newest
 such attestation supplies the dashboard verdict. Other execution points
 appear in attestation histories for information. A repository can show
 **Warning** alongside a **PASS** verdict when the passing check was reported
@@ -111,7 +113,8 @@ See the [ledger repository overview contract](https://github.com/please-behave/l
 **Needs attention** lists failed repositories first, followed by those with
 warnings and those with unknown health. Each row links to the repository and
 explains why it needs attention. A reported failure or error shows the
-verdict, commit, and receipt time. An overdue repository without a failing
+verdict, commit, and receipt time. A policy finding shows `Policy:` with the
+first unmet Rule Set and its outcome. An overdue repository without a failing
 verdict shows the current and total overdue steps. If every repository is
 passing, the widget shows how many it checked.
 
@@ -160,6 +163,7 @@ derived state as on the dashboard. Rows are sorted alphabetically by default,
 and you can sort by name, status, release time, or deployment time.
 
 Select a name to open the repository page. It shows the monitoring state,
+[what policies require](#see-what-a-policy-requires-of-a-repository),
 completed Rule Sets, releases, current deployments, the latest attestation for
 each execution-point combination, and up to 100 recent attestations. A
 repository name that is a verified `github.com/<owner>/<name>` value also
@@ -231,7 +235,7 @@ the loaded entries in the browser.
 
 | View | Keys |
 | --- | --- |
-| **Repositories** | `status` (Current, Pending, Overdue, Never integrated, Unknown), `monitoring` (`full`, `lenient`, `ignored`), `archived` (`true` or `false`, one value, preset to `false`). Free text searches the repository name. |
+| **Repositories** | `status` (Current, Pending, Overdue, Never integrated, Unknown), `health` (as on the dashboard), `policy` (`violates`: violates a stage in force, `meets`: meets all), `organization`, `monitoring` (`full`, `lenient`, `ignored`), `archived` (`true` or `false`, one value, preset to `false`), `assignment` and `outcome` (see [Follow policy compliance](#follow-policy-compliance)). Free text searches the repository name. |
 | **Attestations** | `overall` (`ERROR`, `FAIL`, `PASS`), `point` (execution point), `context`, `sender` (without the agent), `repository` (one value). Free text searches the repository and sender. |
 | **Releases** | `repository`, `sender`, `evidence` (`ERROR`, `FAIL`, `PASS`, `none`). Free text searches repository, version, and sender. |
 | **Deployments** | `target` (owner and name), `repository`, `evidence`. Free text searches target, repository, version, commit, and evidence. |
@@ -250,6 +254,26 @@ the policy is not registered yet. Below the bindings, the history lists binding
 and unbinding events, newest first, with actor and time, and loads older events
 on request.
 
+### Follow policy compliance
+
+The **Compliance** section of the page shows how the owner's repositories
+[meet the policies](governance-policies.md#evaluate-compliance). For each
+bound, registered policy it names the version it evaluates.
+
+The **Assignments** table has one row per assignment of the policy. It shows
+the Rule Set, the classes, the stage in force with its minimum version and
+date, the number of repositories in scope, and the count per outcome:
+**Met**, **Failing**, **Outdated**, **Missing** and **No evidence**. A count
+opens the **Repositories** tab filtered by that assignment and outcome. The
+row also shows the next announced stage with how many repositories are
+**Ready** and **Not ready** for it.
+
+The **Classes** table lists each class with its type and the number of
+repositories it selects. It flags a class that selects nothing, and an
+attribute class with repositories whose custom properties are unknown, with
+their number. That usually means the
+[collector lacks a permission](github-collector.md#read-custom-properties).
+
 Only an
 [organization administrator](governance-policies.md#organization-administrators)
 sees the controls to change bindings:
@@ -263,6 +287,22 @@ To remove a binding, choose **Unbind** next to it and confirm. If your
 administration has lapsed, the cockpit says so and makes no change. It reports
 an invalid source and an exhausted binding limit as well.
 
+## See what a policy requires of a repository
+
+The **Policy** section of a repository page lists what the bound policies
+require of the repository and what it does not meet yet.
+
+- **Required Rule Sets** has one row for each Rule Set with a minimum in force:
+  the minimum version, the day it came into force, the policy source with its
+  version, the version the repository binds, and the outcome. A **Failing**
+  Rule Set names its members that did not pass.
+- The announced stages follow in their own table, with the Rule Set, the date,
+  the minimum version, and whether the repository is **Ready** or
+  **Not ready**.
+
+A repository that no policy covers shows that no policy applies. The section
+also appears for ignored repositories.
+
 ## Set how a repository is monitored
 
 Not every repository fits the default health rules. A repository that only
@@ -275,7 +315,7 @@ can change them.
 | Mode | Dashboard and health summary | Note |
 | --- | --- | --- |
 | **Full** | The default. Every health rule applies. | None. |
-| **Lenient** | The repository stays on the dashboard. A **Pending** or **Overdue** head is neither counted in the health tiles nor listed in **Needs attention**. A reported **FAIL** or **ERROR** verdict and the **Never integrated** state still count. | Required. |
+| **Lenient** | The repository stays on the dashboard. A **Pending** or **Overdue** head is neither counted in the health tiles nor listed in **Needs attention**. A reported **FAIL** or **ERROR** verdict, the **Never integrated** state and policy findings still count. | Required. |
 | **Ignored** | The repository appears in no dashboard widget: not in the counts, **Needs attention**, the **Repository map**, or **Recent activity**. | Required. |
 
 A mode never changes the status the ledger derives. The repository page and

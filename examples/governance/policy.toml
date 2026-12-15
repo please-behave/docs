@@ -10,6 +10,16 @@ type = "attribute"
 name = "team"
 values = ["mobile", "web"]
 
+[classes.production]
+type = "attribute"
+name = "tier"
+values = ["production"]
+
+[classes.regulated]
+type = "attribute"
+name = "regulated"
+values = ["true"]
+
 [classes.pilots]
 type = "repositories"
 repositories = ["github.com/example-org/sample-app"]
@@ -27,4 +37,12 @@ rule_set = { source = "github.com/example-org/standards", path = "sets/security"
 classes = ["mobile", "pilots"]
 stages = [
   { date = "2027-02-01", minimum_version = "2.0" },
+]
+
+[[assignments]]
+rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
+classes = ["production", "regulated"]
+stages = [
+  { date = "2027-03-01", minimum_version = "2.0" },
+  { date = "2027-06-01", minimum_version = "2.1" },
 ]
