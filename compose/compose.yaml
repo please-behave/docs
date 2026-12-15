@@ -19,7 +19,7 @@ services:
     networks: [private]
 
   migrate:
-    image: &ledger-image ghcr.io/please-behave/ledger:v1.18.1@sha256:9695221eac9460b1b64f0ffc8a103c78b6bcd3242879fc541ffb5b3449467756
+    image: &ledger-image ghcr.io/please-behave/ledger:v1.19.0@sha256:096f8e5cd4980a2b395c55c6b71fd2e9fdfc188520cff008a574d77bbe2cc23a
     command: ["migrate"]
     environment: &ledger-environment
       LEDGER_DATABASE_URL: postgresql://ledger:example-password@postgres:5432/ledger
