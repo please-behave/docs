@@ -12,7 +12,7 @@ so changes to it are reviewed like any other change.
 A policy is a `policy.toml` file in any directory of any repository. It must
 not sit inside a Rule or Rule Set directory. The
 [example policy](https://github.com/please-behave/docs/blob/main/examples/governance/policy.toml)
-shows all selectors:
+shows all selectors and a waiver:
 
 ```toml
 kind = "please-behave/policy"
@@ -63,6 +63,12 @@ stages = [
   { date = "2027-03-01", minimum_version = "2.0" },
   { date = "2027-06-01", minimum_version = "2.1" },
 ]
+
+[[waivers]]
+repository = "github.com/example-org/legacy-app"
+rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
+reason = "Replaced by sample-app and decommissioned after the migration."
+expires = "2027-05-01"
 ```
 
 The header declares `kind = "please-behave/policy"`, `format = 2` and the
@@ -99,6 +105,73 @@ date also works.
   be declared in `classes`.
 
 A policy with an empty `assignments` list is valid. It assigns nothing.
+
+### Waivers
+
+A waiver declares an exception: one repository does not have to meet one Rule
+Set until a date. Without it, a repository that cannot meet a requirement stays
+red, or its owner reshapes a class so that it drops out, which hides the
+exception without a reason or an end.
+
+| Field | Meaning |
+| --- | --- |
+| `repository` | The normalized identity of one repository, such as `github.com/example-org/legacy-app`. |
+| `rule_set` | The Rule Set by `source`, `path` and `id`, as in an assignment. |
+| `reason` | Why the exception exists, 1 to 1,024 characters. Mandatory. |
+| `expires` | The first day on which the waiver no longer applies, as a UTC calendar date or a TOML local date. Mandatory. |
+
+- A waiver covers one repository and one Rule Set. It names no classes and
+  lowers no minimum version. To relax a requirement for many repositories, move
+  the stage date instead (see [Prefer a later stage](#prefer-a-later-stage-over-many-waivers)).
+- A document declares at most one waiver for a repository and Rule Set.
+- A waiver needs no assignment in its own document. It applies to the
+  requirements of every policy that the owner of the repository binds.
+- A waiver for a repository that no assignment covers, or for a Rule Set that
+  no assignment requires of it, is accepted and has no effect. It does not
+  fail registration, and it takes effect if such a requirement appears later.
+- Waivers are independent of the repository
+  [monitoring modes](cockpit.md#set-how-a-repository-is-monitored).
+
+The waiver is in force until the day before `expires`. From the expiry date on,
+the repository is evaluated as if the waiver never existed.
+
+### Request, review and retire a waiver
+
+A waiver is a change to the policy, so it takes the same path as any other
+change. It takes effect when the policy version that contains it is
+registered, and not earlier.
+
+1. **Request.** The owner of the repository opens a pull request to the policy
+   repository that adds a `[[waivers]]` entry with the reason and the expiry
+   date and raises the policy's `version`. The same version with different
+   content is a [conflict](#version-a-policy).
+2. **Review.** Restrict write access to the policy repository, for example
+   with a code owners rule on `policy.toml` and a protected `main` branch, so
+   that the governance owner approves every waiver. The pull request and the Git
+   history record who asked for the exception, why and who agreed.
+   [Check the file locally](#register-a-policy) with `please register --dry-run`.
+3. **Register.** Merging to the branch registers the new version from CI. The
+   cockpit shows the repository as **Waived** from then on, and a
+   [preview](#preview-the-expiry) of the expiry.
+4. **Extend.** Before the expiry, a further pull request moves `expires` to a
+   later date and raises the `version`. Where several bound policies waive the
+   same repository and Rule Set, the waiver with the latest expiry applies.
+5. **Retire.** Let the waiver expire, or remove the entry in a pull request
+   that raises the `version` to end it earlier. Remove expired entries
+   in a later change: an expired waiver has no effect, but it still counts
+   against the limit on waivers per document.
+
+A waiver is no reason to skip the rollout: a repository that is not ready for
+the requirement when the waiver ends turns red on the expiry date.
+
+### Prefer a later stage over many waivers
+
+Use a waiver for an exception that belongs to a single repository, such as a
+fork of a foreign project or a repository about to be replaced. When many
+repositories need more time, move the stage date of the assignment instead, or
+add an announced stage ahead of it. Many waivers with the same reason are a
+sign that the stage date is wrong. New repositories should start compliant
+from a template or receive a waiver.
 
 ### Version a policy
 
@@ -259,18 +332,31 @@ it is registered and every member rule that applies to the repository passed:
 | **Outdated** | It binds the Rule Set in a version lower than the minimum. |
 | **Failing** | The version is sufficient, but the Rule Set is not complete, or the version is not registered. |
 | **Met** | The version is sufficient and the Rule Set is complete. |
+| **Waived** | A [waiver](#waivers) is in force for the repository and the Rule Set, whatever the outcome would otherwise be. |
 
 Each announced stage is evaluated the same way and reported as **Ready** or
 **Not ready**. It is a preview: an announced stage never counts against a
 repository.
 
+### Preview the expiry
+
+The expiry of a waiver is previewed like an announced stage. The ledger
+reports the repository as **Ready** or **Not ready** against the minimum
+version in force on the expiry date, merged over all assignments that apply.
+There is no separate state. Without a stage in force on that date the
+repository is ready. Only the waiver with the latest expiry applies, so extending
+a waiver moves the preview.
+
 ### Effect on repository health
 
-Every outcome other than **Met** for a stage in force is a policy finding. It
+Every outcome other than **Met** and **Waived** for a stage in force is a
+policy finding. It
 makes the repository's [health](cockpit.md#repository-health) **Failed**, and
 **Needs attention** gives the first unmet Rule Set with its outcome as the
 reason.
 
+- **Waived** is not a finding. A repository whose only unmet Rule Sets are
+  waived keeps its health, and the Rule Set is not listed in **Needs attention**.
 - The monitoring mode **Lenient** does not suppress policy findings. A
   repository cannot relax a requirement of its organization.
 - **Ignored** keeps the repository out of the dashboard as before. Its page
@@ -289,14 +375,22 @@ at once. Roll out with an announced stage instead:
    [repository page](cockpit.md#see-what-a-policy-requires-of-a-repository).
    Teams update their Rule Set bindings while the stage is only a preview.
 3. When the date arrives, the stage comes into force. Repositories that are
-   not ready by then get a policy finding.
+   not ready by then get a policy finding. A repository that cannot be ready
+   gets a [waiver](#waivers) with a reason and an end date.
 4. Raise the requirement later with a further stage on the same assignment.
    The previous stage stays in force until the new date.
+
+### Hints before a stage or a waiver ends
+
+The cockpit hints at a stage that takes effect, or a waiver that expires, within
+30 days for a repository that is not ready for it. The hint appears in the
+health explanation on the repository page. It is not a finding and does not
+change the health.
 
 ## Bounds
 
 The operator can override the default limits for the number of policies in a
-batch, classes, assignments, stages and repositories in a list, and for the
+batch, classes, assignments, stages, waivers and repositories in a list, and for the
 effective assignments and bindings per owner. The
 [ledger's registration contract](https://github.com/please-behave/ledger/blob/main/why/contracts/ingest/policy-registration.md)
 lists the defaults. A cockpit write that reaches the binding limit fails with a

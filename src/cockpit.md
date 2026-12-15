@@ -100,6 +100,7 @@ For a known state, a **FAIL** or **ERROR** verdict makes the repository's
 health **Failed**, and so does a
 [policy finding](governance-policies.md#effect-on-repository-health): a Rule
 Set that a policy stage in force requires and the repository does not meet.
+A waived Rule Set is no finding.
 Only attestations that include `check` count toward repository status, commit evidence, and Rule Set completeness. The newest
 such attestation supplies the dashboard verdict. Other execution points
 appear in attestation histories for information. A repository can show
@@ -235,7 +236,7 @@ the loaded entries in the browser.
 
 | View | Keys |
 | --- | --- |
-| **Repositories** | `status` (Current, Pending, Overdue, Never integrated, Unknown), `health` (as on the dashboard), `policy` (`violates`: violates a stage in force, `meets`: meets all), `organization`, `monitoring` (`full`, `lenient`, `ignored`), `archived` (`true` or `false`, one value, preset to `false`), `assignment` and `outcome` (see [Follow policy compliance](#follow-policy-compliance)). Free text searches the repository name. |
+| **Repositories** | `status` (Current, Pending, Overdue, Never integrated, Unknown), `health` (as on the dashboard), `policy` (`violates`: violates a stage in force, `waived`: waived, no violation, `meets`: meets all), `organization`, `monitoring` (`full`, `lenient`, `ignored`), `archived` (`true` or `false`, one value, preset to `false`), `assignment` and `outcome` (`met`, `failing`, `outdated`, `missing`, `no_evidence`, `waived`; see [Follow policy compliance](#follow-policy-compliance)). Free text searches the repository name. |
 | **Attestations** | `overall` (`ERROR`, `FAIL`, `PASS`), `point` (execution point), `context`, `sender` (without the agent), `repository` (one value). Free text searches the repository and sender. |
 | **Releases** | `repository`, `sender`, `evidence` (`ERROR`, `FAIL`, `PASS`, `none`). Free text searches repository, version, and sender. |
 | **Deployments** | `target` (owner and name), `repository`, `evidence`. Free text searches target, repository, version, commit, and evidence. |
@@ -263,7 +264,7 @@ bound, registered policy it names the version it evaluates.
 The **Assignments** table has one row per assignment of the policy. It shows
 the Rule Set, the classes, the stage in force with its minimum version and
 date, the number of repositories in scope, and the count per outcome:
-**Met**, **Failing**, **Outdated**, **Missing** and **No evidence**. A count
+**Met**, **Failing**, **Outdated**, **Missing**, **No evidence** and **Waived**. A count
 opens the **Repositories** tab filtered by that assignment and outcome. The
 row also shows the next announced stage with how many repositories are
 **Ready** and **Not ready** for it.
@@ -299,6 +300,10 @@ require of the repository and what it does not meet yet.
 - The announced stages follow in their own table, with the Rule Set, the date,
   the minimum version, and whether the repository is **Ready** or
   **Not ready**.
+
+Within 30 days before a stage takes effect or a waiver expires, the health
+explanation on the page hints at it for a repository that is not ready. The hint
+is not a finding.
 
 A repository that no policy covers shows that no policy applies. The section
 also appears for ignored repositories.

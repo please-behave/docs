@@ -46,3 +46,9 @@ stages = [
   { date = "2027-03-01", minimum_version = "2.0" },
   { date = "2027-06-01", minimum_version = "2.1" },
 ]
+
+[[waivers]]
+repository = "github.com/example-org/legacy-app"
+rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
+reason = "Replaced by sample-app and decommissioned after the migration."
+expires = "2027-05-01"
