@@ -11,7 +11,7 @@ so changes to it are reviewed like any other change.
 
 A policy is a `policy.toml` file in any directory of any repository. It must
 not sit inside a Rule or Rule Set directory. The
-[example policy](https://github.com/please-behave/docs/blob/main/examples/governance/policy.toml)
+[example policy](https://github.com/please-behave/docs/blob/main/examples/governance/example-policy.toml)
 shows all selectors and a waiver:
 
 ```toml

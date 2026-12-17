@@ -58,7 +58,7 @@ trap 'rm -rf "$fixture" "$log" "$governance"' EXIT
   git init --quiet --template= --initial-branch=main
   git remote add origin https://git.example.invalid/team/governance.git
   mkdir policies
-  cp "$examples/governance/policy.toml" policies/
+  cp "$examples/governance/example-policy.toml" policies/policy.toml
   git add -A
   git -c user.name=example -c user.email=example@example.invalid commit --quiet --no-verify -m 'chore: add policy'
   please register --dry-run >"$log" 2>&1
