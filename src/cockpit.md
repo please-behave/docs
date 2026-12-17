@@ -179,6 +179,15 @@ execution points. Each group links to the attestation detail and lists every
 rule result. This includes local hook runs that the sender linked to the
 commit after it was created.
 
+With Cockpit v1.14.0 and Ledger v1.23.0, a **Push** section above the
+attestations shows each push record that contained the commit, newest first,
+up to three. It lists the outgoing commits of a `pre-push` run in push order with
+their runs per execution point and how many did not pass, and marks the current
+commit. It links the `pre-push` run, or notes that none was reported, and shows
+each updated reference with the check at its new tip, or "no check yet". A note
+marks a truncated record. The section states which commits a push sent out, not
+that the remote accepted them. Without a push record it is absent.
+
 A separate icon next to the hash opens the commit on GitHub in a new tab. The
 commit page itself offers only the GitHub link. Both links appear only when
 the repository is a verified `github.com/<owner>/<name>` value and the commit

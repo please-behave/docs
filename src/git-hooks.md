@@ -2,7 +2,8 @@
 
 Git hooks are optional. The `pre-commit`, `commit-msg` and `pre-push`
 verification hooks each run the execution point of the same name. The
-`post-commit` hook only reports [commit links](#link-hook-runs-to-a-commit).
+`post-commit`, `post-merge` and `post-rewrite` hooks only keep
+[commit links](#link-hook-runs-to-a-commit) up to date; nothing is sent before a push.
 Run the `check` point and custom points directly, for example in CI.
 
 ## Install and update hooks
@@ -65,27 +66,66 @@ the run's exit status unchanged. Each delivery request has a three-second timeou
 
 ## Link hook runs to a commit
 
-With a CLI that supports commit links, `please sync` installs `post-commit`
-when `publish.run_at` includes `pre-commit` or `commit-msg`. While this is
-enabled, the CLI keeps pending run IDs in the current worktree's Git metadata.
-It writes no link metadata to the commit, the commit message or the working
-tree.
+With CLI v4.3.0 or later, `please sync` installs the reporting hooks
+`post-commit`, `post-merge` and `post-rewrite`, and a reporting section in
+`pre-push`, when `publish.run_at` includes `pre-commit` or `commit-msg`. The
+reporting hooks never block Git: a failure produces a warning. They never
+contact the network, and nothing is sent when you commit, merge or rewrite.
 
-If a verification hook blocks the commit, Git creates no commit and
-`post-commit` does not run. The IDs stay pending for the next successful
-commit in that worktree.
-After that commit, `post-commit` clears the batch and, if it contains any IDs,
-attempts to send one link with the repository identity, the full commit ID and
-up to 100 of the most recent run IDs in their original order. Delivery uses
-the same gateway, API key and timeout as hook attestations. A delivery failure
-only produces a warning. The batch is already cleared and delivery is not
-retried.
+Each verification run keeps its ID pending, together with the commit that was
+`HEAD` when it ran, in the current worktree's Git metadata. The CLI keeps up to
+100 pending runs. The assignments below live in the clone's common Git
+directory, for the 1,000 most recently assigned commits, and survive a push.
+Nothing is written to the commit, the commit message or the working tree.
 
-The ledger matches the link to attestations by run ID, repository and
-authenticated sender. In the [cockpit](cockpit.md#view-the-reported-evidence),
+- `post-commit` assigns the pending runs recorded on the new commit's first
+  parent to the new commit. If a verification hook blocks a commit, Git creates
+  no commit and the runs stay pending for the next one.
+- `post-merge` does the same for a merge commit it created. The runs of the
+  merge commit's own `commit-msg` hook therefore attach to the merge commit.
+  After a fast-forward, also of `git pull --rebase` without local commits, it
+  moves the pending runs to the new `HEAD`.
+- `post-rewrite` moves the runs to the commit that replaces a rewritten one and
+  merges the lists when several commits become one. It keeps up to 100 runs per
+  commit, the newest. It ignores a replacement that a remote-tracking
+  reference already contains, such as a commit that is already upstream.
+
+Runs follow these rewrites to the commit that exists afterwards: amend, rebase
+including `git pull --rebase`, squash, fixup, reword, drop and merges. A drop
+leaves the runs of the dropped commit behind. A split commit hands its runs
+to the last part only. Runs do not follow a cherry-pick, which keeps them on
+the source commit, a reset followed by a new commit, a rewrite on the code
+platform such as a squash or rebase merge, or a commit that was never pushed.
+
+At `pre-push`, the CLI sends one push record to the gateway after the
+verification. It contains the repository, the ID of the `pre-push` run when one
+exists, the updated references and the outgoing commits in push order, each with
+its assigned run IDs. The record holds up to 20 reference updates and 100
+commits with at most 1,000 run IDs in total, and states when it left commits
+out. Delivery uses the same gateway, API key and timeout as hook attestations,
+makes one attempt and never blocks the push. A delivery failure only produces a
+warning.
+
+A push record describes the outgoing commits of a `pre-push` run. It does not
+say that the remote accepted them, because `pre-push` also runs for a push that
+the remote then rejects. After a rejected push you typically rebase and push
+again; the runs follow the rewrite and the next push record replaces the earlier
+link.
+
+The ledger turns each run of a record into a link. It matches a link to an
+attestation by run ID, repository and authenticated sender, and the newest
+matching link wins. In the [cockpit](cockpit.md#view-the-reported-evidence),
 the **Attestations** tab shows the linked commit when the attestation has no
 reported commit. The attestation detail shows the full ID under
-**Commit linked by the sender's local hook**.
+**Commit linked by the sender's local hook**, and the
+[commit page](cockpit.md#inspect-a-commit) shows the pushes that contained the
+commit.
+
+Push records need CLI v4.3.0, [Gateway v2.3.0](gateway.md#authorize-submissions)
+and Ledger v1.22.0. The commit page shows them from Ledger v1.23.0 and
+Cockpit v1.14.0. A CLI older than v4.3.0 sends a commit link from `post-commit`
+instead, which the gateway and ledger still accept, but it does not follow
+rewrites.
 
 ## Ownership and conflicts
 
@@ -115,5 +155,5 @@ not the exact staged index or the commit being pushed. Run the same execution
 points on a clean checkout in CI to close that gap.
 
 Commit links are self-reported associations. They carry no rule results and
-do not count as commit evidence. Rebasing or squash-merging commits does not
-transfer their links to the resulting commit IDs.
+do not count as commit evidence. They follow local rewrites only, not
+platform-side rewrites such as a squash merge.

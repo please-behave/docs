@@ -686,10 +686,11 @@ remove both and identifies the credential used for each delivery path.
 
 `run_at` defaults to an empty list and accepts only `pre-commit`, `commit-msg`,
 and `pre-push` for [automatic attestation delivery](git-hooks.md#report-hook-runs).
-With a CLI that supports commit links, selecting `pre-commit` or `commit-msg`
-also enables [commit linking](git-hooks.md#link-hook-runs-to-a-commit) when
-you run `please sync`. `post-commit` only reports links and has no execution
-point. Use `please publish` to deliver reports from `check` or project-defined
+With CLI v4.3.0 or later, selecting `pre-commit` or `commit-msg` also enables
+[commit linking](git-hooks.md#link-hook-runs-to-a-commit) when you run
+`please sync`. It installs the `post-commit`, `post-merge` and `post-rewrite`
+hooks and a reporting section in `pre-push`, which sends the push record.
+These hooks have no execution point. Use `please publish` to deliver reports from `check` or project-defined
 execution points.
 
 `repository` sets the repository identity explicitly. Without it, the

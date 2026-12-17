@@ -16,8 +16,15 @@ other point receives `403 Forbidden`. API-key submissions of rule, Rule Set
 or deployment target registrations and release or deployment facts also
 receive `403 Forbidden`. Those submissions require
 [GitHub OIDC](cli.md#authenticate-with-github-oidc).
-Gateway v0.11.0 also accepts [post-commit links](git-hooks.md#link-hook-runs-to-a-commit)
-with an API key.
+Gateway v0.11.0 also accepts commit links at `POST /v1/commit-links` with an
+API key. Older CLIs send them from `post-commit`, so the endpoint remains.
+
+Starting with Gateway v2.3.0, `POST /v1/pushes` accepts the
+[push record](git-hooks.md#link-hook-runs-to-a-commit) that the CLI sends at
+`pre-push`, with an API key or GitHub OIDC. A push record is not an attestation,
+so the execution point rule for API keys does not apply. The gateway forwards
+it to the ledger with the authenticated sender; the ledger must be v1.22.0 or
+later.
 
 ## Issue and rotate sender keys
 
