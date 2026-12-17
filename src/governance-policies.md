@@ -374,6 +374,12 @@ at once. Roll out with an announced stage instead:
    [Policies page](cockpit.md#follow-policy-compliance) and on each
    [repository page](cockpit.md#see-what-a-policy-requires-of-a-repository).
    Teams update their Rule Set bindings while the stage is only a preview.
+   Before a team binds the new Rule Set, or the raised version, it tries the
+   import in a pull request: the CI of the pull request shows which rules fail
+   before the import is merged, and the repository becomes ready once the
+   merged import passes at `check`. Please Behave runs no Rule Set against a
+   repository that does not bind it
+   ([DEC-0049, Announced Stages Are the Impact Preview](https://github.com/please-behave/why/blob/main/why/decisions/DEC-0049.yaml)).
 3. When the date arrives, the stage comes into force. Repositories that are
    not ready by then get a policy finding. A repository that cannot be ready
    gets a [waiver](#waivers) with a reason and an end date.
