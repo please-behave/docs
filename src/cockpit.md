@@ -58,7 +58,7 @@ an organization's base permission on private repositories is not verified.
 ## Navigate the cockpit
 
 The header holds one segment each for the dashboard, **Repositories**,
-**Attestations**, **Releases**, **Deployments**, and **Rules**, followed by
+**Attestations**, **Releases**, **Deployments**, **Rules**, and **Reports**, followed by
 the theme toggle and **Sign out**. The current segment is highlighted. On
 narrow screens the dashboard segment shrinks to the logo and the other
 segments to symbols, and only the current one keeps its name. Every segment
@@ -209,6 +209,12 @@ separate rows.
 Attestations of the `release` point appear in these tables. Like every point
 other than `check`, they are informational and change neither the dashboard,
 the verdicts nor the release evidence.
+
+## Read reports
+
+The **Reports** tab opens the catalog of [reports](reports.md): compliance
+over time, violation duration, exemptions, point in time, rule effectiveness,
+hook friction and hook coverage, each with JSON export and a print view.
 
 ## Search and filter lists
 

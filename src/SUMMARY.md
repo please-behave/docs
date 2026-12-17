@@ -18,5 +18,6 @@
   - [Ledger](ledger.md)
   - [GitHub collector](github-collector.md)
   - [Cockpit](cockpit.md)
+    - [Reports](reports.md)
   - [Logs](logs.md)
 - [Docker Compose example](example-setup.md)

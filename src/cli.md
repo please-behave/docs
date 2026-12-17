@@ -66,6 +66,10 @@ eligible report after automatic delivery creates a separate attestation without
 the hook's `run_id`. See [Link hook runs to a commit](git-hooks.md#link-hook-runs-to-a-commit)
 for the association that automatic hook reporting provides.
 
+Each result carries its duration in milliseconds as `duration_ms`. A gateway
+that supports it forwards the duration to the ledger; see
+[Publish rule durations](reports.md#publish-rule-durations).
+
 The gateway receives only the summary described in
 [Evidence and its limits](overview.md#evidence-and-its-limits); captured
 output, findings and explanations stay local. A successful `please publish`

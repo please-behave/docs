@@ -22,6 +22,9 @@ Run `ledger` to start the service. Schema changes happen only through the
 migration command. The [migration decision](https://github.com/please-behave/ledger/blob/main/why/decisions/DEC-0003.yaml)
 describes how releases can share a database during a rollout.
 
+After it starts, the ledger fills the data of the [reports](reports.md#operate-the-ledger-for-reports)
+from stored results in the background. Operators need no further step.
+
 ## Check readiness
 
 `GET /healthz` returns `200 OK` while the service is running. Use
