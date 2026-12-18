@@ -72,17 +72,36 @@ Open `/sign-in` and sign in with a GitHub account that [has access](#control-who
 shows which repositories need attention, why they need it, and what the
 ledger has received recently.
 
+### Show only your repositories
+
+Starting with Cockpit v1.17.0, the dashboard and the **Repositories** tab share
+a switch between **All repositories** (the default) and **My repositories**.
+**My repositories** shows repositories where your GitHub account has at least `push` access
+(`push`, `maintain`, or `admin`), including access through a team.
+The choice is saved only in your browser and applies whenever you use that
+browser profile.
+
+On the dashboard, the switch applies to **Repository health**, **Needs
+attention**, the **Repository map**, and **Recent activity**. The stale sync
+notice still covers the whole overview. On the **Repositories** tab, the
+scope combines with the [list filters](#search-and-filter-lists).
+
+When no repository in the overview meets the access minimum, **My
+repositories** shows **No repositories of yours**. Select **Show all
+repositories** to return to the default scope.
+See the [cockpit repository scope requirement](https://github.com/please-behave/cockpit/blob/main/why/requirements/REQ-0062.yaml).
+
 ### Repository health
 
 The status tiles count **Failed**, **Warning**, **Unknown**, and **Passed**
-repositories across the whole overview. Hover over a tile or focus it with
+repositories in the selected scope. Hover over a tile or focus it with
 the keyboard to preview up to three matching names and see how many more
 match. Select a tile to filter the **Repository map** by that status. On a
 touch screen, a tap on a tile with a preview opens it, and the next tap
 applies the filter. The filter is part of the URL, so you can share the
-filtered view. Select **Clear status filter** in the map to show all
-repositories again. The counts, **Needs attention**, and **Recent activity**
-keep their full scope.
+filtered view. Select **Clear status filter** in the map to show every
+repository in the selected scope again. The status filter affects only the
+map.
 
 The toolbar shows the oldest covering sync completion, marks it when stale,
 and reports when no covering sync has completed. Archived repositories are
@@ -123,7 +142,7 @@ passing, the widget shows how many it checked.
 
 The map shows a chip for each repository. When the overview spans multiple
 organizations, the map groups the chips by organization and shows each
-group's health counts for the full overview. A status filter hides groups
+group's health counts for the selected scope. A status filter hides groups
 with no matches.
 
 Hover over a chip, focus it with the keyboard, or tap it once to preview the
@@ -156,8 +175,9 @@ kind.
 
 ## Browse repositories
 
-The **Repositories** tab lists every repository of the overview, one row per
-repository. Each row shows the short repository name, its status, the latest
+The **Repositories** tab lists the repositories in the
+[selected scope](#show-only-your-repositories), one row per repository.
+Each row shows the short repository name, its status, the latest
 release, and the latest deployment target, each with its relative receipt
 time. A dash marks a missing release or deployment. The status is the same
 derived state as on the dashboard. Rows are sorted alphabetically by default,
@@ -169,6 +189,12 @@ completed Rule Sets, releases, current deployments, the latest attestation for
 each execution-point combination, and up to 100 recent attestations. A
 repository name that is a verified `github.com/<owner>/<name>` value also
 links to GitHub in a new tab. Other values appear as plain text.
+
+When the [collector has reported a CODEOWNERS path](github-collector.md#find-the-codeowners-file)
+for a verified GitHub repository, **CODEOWNERS** appears next to the repository
+link and opens the file on GitHub in a new tab. The cockpit links to the file
+without reading its contents.
+See the [cockpit repository page requirement](https://github.com/please-behave/cockpit/blob/main/why/requirements/REQ-0033.yaml).
 
 ## Inspect a commit
 
@@ -359,8 +385,8 @@ can change the mode.
 
 ### Find ignored and archived repositories
 
-The **Repositories** tab lists every repository, including ignored ones, and
-each one keeps its own page. Archived repositories are hidden by default:
+The **Repositories** tab includes ignored repositories in the selected scope,
+and each one keeps its own page. Archived repositories are hidden by default:
 the filter bar starts with the chip **archived: false**. Remove that chip to
 list archived repositories too, or filter by **monitoring** to find repositories
 with a given mode, as described in [Search and filter lists](#search-and-filter-lists). An archived repository shows an **Archived** chip next to

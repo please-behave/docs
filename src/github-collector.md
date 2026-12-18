@@ -47,6 +47,19 @@ See [GitHub's token setup guide](https://docs.github.com/en/authentication/keepi
 and the [collector configuration requirements](https://github.com/please-behave/github-collector/blob/main/why/requirements/REQ-0001.yaml).
 To run the service locally, follow the [Docker Compose example](example-setup.md#optional-github-collector).
 
+## Find the CODEOWNERS file
+
+Starting with GitHub Collector v1.6.0, the collector checks the default branch
+of each active repository in scope for `.github/CODEOWNERS`, `CODEOWNERS`,
+and `docs/CODEOWNERS` in that order.
+It reads only GitHub object IDs and reports the first matching path to the
+ledger. The cockpit uses that path for the
+[CODEOWNERS link on the repository page](cockpit.md#browse-repositories).
+
+The same **Contents** (read) permission used for reading refs and commits
+covers these lookups.
+See the [collector CODEOWNERS requirement](https://github.com/please-behave/github-collector/blob/main/why/requirements/REQ-0010.yaml).
+
 ## Read organization owners
 
 For every `owner/*` scope the collector also reads the owners of the
