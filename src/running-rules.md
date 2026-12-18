@@ -22,6 +22,11 @@ the limit with `--max-parallel`, and give checks that share mutable state the
 same [shared resource](configuration.md#shared-resources). `--fail-fast` stops
 scheduling after a blocking failure or error.
 
+Rule enforcement happens through the repository's own Rules at their execution
+points. Governance policy outcomes, result verification and Rule Set
+completeness inform people in the cockpit and never block a run, release or
+deployment. See [Only a Repository's Own Rules Block](https://github.com/please-behave/why/blob/main/why/decisions/DEC-0050.yaml).
+
 ## Preview a run
 
 A plan preview shows which Rules would run and what input they would receive,

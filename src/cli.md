@@ -133,23 +133,25 @@ The authoritative tables are the
 ## How the cockpit verifies rule results
 
 The cockpit shows a result as **verified** when the ledger finds a registration
-with the same rule identity, version and digest. The rule identity consists of
-the source repository, the directory path within that repository and the rule
-ID. The digest identifies the registered rule details. Verification describes
-the match independently of the reported outcome, so a failed check can be
-verified.
+with the same rule identity, version, digest scheme and digest. The rule
+identity consists of the source repository, the directory path within that
+repository and the rule ID. The digest identifies the registered rule details.
+Verification describes the match independently of the reported outcome, so a
+failed check can be verified.
 
 - **Unregistered** means the result carries no version or the ledger has no
-  registration for that identity and version. An unversioned rule carries no
-  version by definition. Rules defined in your own project need a registration
-  from your project's CI. A rule sourced only from a local path or file URL
-  lacks a publishable identity.
+  registration for that identity and version in the same digest scheme. Rules
+  defined in your own project need a registration from your project's CI.
+  A rule sourced only from a local path or file URL lacks a publishable identity.
 - **Mismatch** means a registration exists for the identity and version, but
-  the reported digest differs.
+  the reported digest differs within the same scheme.
 
 The ledger retains unverified results and checks them again when read. A later
 matching registration can make an earlier result verified without republishing
 the report. See [Register rule and Rule Set versions](registering-rules.md).
+A `PASS` counts toward [Rule Set completeness](cockpit.md#understand-rule-set-completeness)
+only when verified. To resolve an unverified result, see
+[Why a result shows as unverified](versioning-rules.md#why-a-result-shows-as-unverified).
 
 ## Publish from GitHub Actions
 
@@ -197,3 +199,34 @@ a `FAIL` or `ERROR` verdict. Delivery failures generate a warning and a job
 summary entry. Set `publish-required: 'true'` to make a delivery failure fail
 an otherwise successful action step. An obsolete authentication field is a
 configuration error and fails the step regardless of that setting.
+
+### Link the Job Summary to the cockpit
+
+Starting with Please Behave Action v2.5.0, `cockpit-links` defaults to `'false'`.
+To opt in, set the GitHub Actions configuration variable `PLEASE_COCKPIT_URL`
+in the repository or its organization. Use an HTTP or HTTPS origin such as
+`https://cockpit.example.org`, without credentials, a path, query or fragment.
+
+> In a public repository, the Job Summary exposes the cockpit address to anyone
+> who opens it, even when the cockpit itself requires sign-in.
+
+In a workflow that calls the Action directly, add these settings to the Action step.
+
+```yaml
+- uses: please-behave/action@<action-commit-sha>
+  env:
+    PLEASE_COCKPIT_URL: ${{ vars.PLEASE_COCKPIT_URL }}
+  with:
+    cockpit-links: 'true'
+```
+
+If your CI calls the repository catalog's `ci-check.yml` or
+`ci-check-private.yml`, set the boolean `cockpit-links: true` under `with`
+on the calling job. The reusable workflow passes the caller's variable to
+the Action only when links are enabled.
+
+The summary links each rule name that has a publishable identity and version.
+A commit link appears when the Action successfully delivers the attestation.
+If the address is missing or invalid, the summary shows a note and omits the
+links. The step outcome stays the same. If you need to sign in, the cockpit
+[returns you to the linked page](cockpit.md#read-the-repository-dashboard).

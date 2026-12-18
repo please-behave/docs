@@ -131,8 +131,13 @@ and the [repository page requirement](https://github.com/please-behave/cockpit/b
 | No evidence | The commit is known, but there is no attestation for it that includes the `check` execution point in that repository. |
 | Release not recorded | The reported version has no matching release fact yet, so the ledger cannot resolve it to a commit. |
 
-An attestation or matching release recorded later can change the evidence on
-the next read. A deployment is reported evidence from the sender. Its receipt
-time tells you when the ledger received the report. See
+The completed Rule Set count uses the same
+[verified results](cockpit.md#understand-rule-set-completeness) as other commit
+evidence. The reported outcome can be `PASS` while an unverified member leaves
+its Rule Set incomplete.
+
+A later attestation, matching release or matching rule registration can change
+the evidence on the next read. A deployment is reported evidence from the
+sender. Its receipt time tells you when the ledger received the report. See
 [Evidence and its limits](overview.md#evidence-and-its-limits) and the
 [ledger deployments contract](https://github.com/please-behave/ledger/blob/main/why/contracts/read/deployments.md).

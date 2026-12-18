@@ -96,17 +96,18 @@ method.
 Evidence for a release is reported evidence. The release fact claims nothing
 about verification. The ledger looks for the newest attestation with the
 `check` execution point for the same repository and commit, and the cockpit
-shows what that attestation reports:
+shows the reported outcome and the ledger's evaluation of Rule Set completeness.
 
 - The overall outcome, with a link to the attestation.
 - Each Rule Set bound at `check` as **Complete** or **Incomplete**. An
-  incomplete Rule Set names its non-passing rules.
+  incomplete Rule Set lists its non-passing members, including any
+  [unverified passes](cockpit.md#understand-rule-set-completeness).
 - **No evidence** when no such attestation exists. A release is not wrong
   because of that, but nothing was reported for its commit.
 
-A later attestation for the commit changes the evidence on the next read. The
-stored release stays as recorded. Like all evidence, it consists of claims by
-the sender; see [Evidence and its limits](overview.md#evidence-and-its-limits).
+A later attestation for the commit or a matching registration can change the
+evidence on the next read. See
+[Evidence and its limits](overview.md#evidence-and-its-limits).
 
 See the cockpit contracts for the
 [releases](https://github.com/please-behave/cockpit/blob/main/why/contracts/browser/latest-releases.md)

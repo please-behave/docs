@@ -322,16 +322,16 @@ production repository of the mobile team needs `security` 2.0 from
 
 The ledger evaluates every Rule Set that a stage in force requires against the
 repository's newest attestation that includes `check`, the same evidence the
-cockpit uses for completed Rule Sets. A bound Rule Set version is complete when
-it is registered and every member rule that applies to the repository passed:
+cockpit uses for [Rule Set completeness](cockpit.md#understand-rule-set-completeness).
+A bound version with an unverified `PASS` is incomplete.
 
 | Outcome | Meaning |
 | --- | --- |
 | **No evidence** | The repository has no attestation that includes `check`. |
 | **Missing** | That attestation does not bind the Rule Set at `check`. |
-| **Outdated** | It binds the Rule Set in a version lower than the minimum. |
-| **Failing** | The version is sufficient, but the Rule Set is not complete, or the version is not registered. |
-| **Met** | The version is sufficient and the Rule Set is complete. |
+| **Outdated** | It binds the Rule Set, but every bound version is below the minimum. |
+| **Failing** | At least one bound version reaches the minimum, but none of those versions is registered and complete. |
+| **Met** | At least one bound version reaches the minimum and is registered and complete. |
 | **Waived** | A [waiver](#waivers) is in force for the repository and the Rule Set, whatever the outcome would otherwise be. |
 
 Each announced stage is evaluated the same way and reported as **Ready** or
@@ -353,7 +353,8 @@ Every outcome other than **Met** and **Waived** for a stage in force is a
 policy finding. It
 makes the repository's [health](cockpit.md#repository-health) **Failed**, and
 **Needs attention** gives the first unmet Rule Set with its outcome as the
-reason.
+reason. [Rule enforcement](running-rules.md#execution-points) is independent
+of policy outcomes.
 
 - **Waived** is not a finding. A repository whose only unmet Rule Sets are
   waived keeps its health, and the Rule Set is not listed in **Needs attention**.
@@ -377,7 +378,7 @@ at once. Roll out with an announced stage instead:
    Before a team binds the new Rule Set, or the raised version, it tries the
    import in a pull request: the CI of the pull request shows which rules fail
    before the import is merged, and the repository becomes ready once the
-   merged import passes at `check`. Please Behave runs no Rule Set against a
+   merged import is complete at `check`. Please Behave runs no Rule Set against a
    repository that does not bind it
    ([DEC-0049, Announced Stages Are the Impact Preview](https://github.com/please-behave/why/blob/main/why/decisions/DEC-0049.yaml)).
 3. When the date arrives, the stage comes into force. Repositories that are

@@ -72,6 +72,11 @@ Open `/sign-in` and sign in with a GitHub account that [has access](#control-who
 shows which repositories need attention, why they need it, and what the
 ledger has received recently.
 
+Starting with Cockpit v1.18.0, if you open a cockpit link without an active
+session, the cockpit returns you to the requested page after you sign in.
+This also applies to rule and commit links in the
+[GitHub Job Summary](cli.md#link-the-job-summary-to-the-cockpit).
+
 ### Show only your repositories
 
 Starting with Cockpit v1.17.0, the dashboard and the **Repositories** tab share
@@ -195,6 +200,22 @@ for a verified GitHub repository, **CODEOWNERS** appears next to the repository
 link and opens the file on GitHub in a new tab. The cockpit links to the file
 without reading its contents.
 See the [cockpit repository page requirement](https://github.com/please-behave/cockpit/blob/main/why/requirements/REQ-0033.yaml).
+
+### Understand Rule Set completeness
+
+Starting with Ledger v1.29.0, a Rule Set bound at `check` is complete when its
+bound version is registered and each member that counts has at least one
+matching result, all of them [verified](cli.md#how-the-cockpit-verifies-rule-results)
+`PASS` results. A member counts if its registered execution points include
+`check`, even if it is disabled. A review registered with file change triggers
+is satisfied when its triggers leave it without a result. Members from older
+registrations without execution point or trigger information still count.
+
+A `PASS` with reason `unregistered` or `mismatch` leaves the Rule Set incomplete.
+Starting with Cockpit v1.18.0, the cockpit lists that member as **Unverified**
+among the non-passing members and explains the reason. A matching registration
+can complete the Rule Set without another run. See
+[Why a result shows as unverified](versioning-rules.md#why-a-result-shows-as-unverified).
 
 ## Inspect a commit
 
@@ -337,7 +358,8 @@ require of the repository and what it does not meet yet.
 - **Required Rule Sets** has one row for each Rule Set with a minimum in force:
   the minimum version, the day it came into force, the policy source with its
   version, the version the repository binds, and the outcome. A **Failing**
-  Rule Set names its members that did not pass.
+  Rule Set lists its non-passing members, including
+  [unverified passes](#understand-rule-set-completeness).
 - The announced stages follow in their own table, with the Rule Set, the date,
   the minimum version, and whether the repository is **Ready** or
   **Not ready**.

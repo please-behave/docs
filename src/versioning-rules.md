@@ -82,9 +82,14 @@ that the outcome is reproducible.
   content. An uncommitted change to a covered file shows as a mismatch, and
   `please register` fails until you commit it.
 - **Unregistered.** Starting with CLI v3.0.0, the digest has a new format.
-  Results from an older CLI keep their format. The ledger treats them as having
-  no registration for that version, so they show as unregistered, never as a
-  mismatch. Results from CLI v3.0.0 and later verify against new registrations.
+  Results from an older CLI keep their format and can only verify against
+  registrations in the same format.
+
+If the rule version is missing from the registry, ask the rule owner to
+[register it](registering-rules.md). If the result came from a CLI that uses
+an older digest scheme than the registration, update the CLI and run and
+publish the check again. For a mismatch, use the registered rule files, or
+give changed files a new version and register it before running again.
 
 See [How the cockpit verifies rule results](cli.md#how-the-cockpit-verifies-rule-results)
 for the states.
