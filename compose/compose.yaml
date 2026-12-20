@@ -48,7 +48,7 @@ services:
     networks: [default, private]
 
   cockpit:
-    image: ghcr.io/please-behave/cockpit:v1.25.0@sha256:f1f9ccc7daff456d448ee0c488df9b7bf321019dc84ba876c6a1fcd1139b425f
+    image: ghcr.io/please-behave/cockpit:v1.26.0@sha256:38116b1df1f1b3578a8ce83ea15297e183b2878c61524bf76a53887986f1fb7c
     environment:
       COCKPIT_BIND_ADDR: 0.0.0.0:8080
       COCKPIT_LEDGER_URL: http://ledger:8080
