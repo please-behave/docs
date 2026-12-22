@@ -312,8 +312,11 @@ repository page of that owner. You see it when you can see the owner.
 
 Each binding shows the repository, branch and directory of the policy and
 links to its `policy.toml` on the code host. It also shows who bound it and
-when, and the highest registered version with its registration time, or that
-the policy is not registered yet. Below the bindings, the history lists binding
+when, and the state registered last, or that the policy is not registered yet.
+The cockpit names a policy state by its commit and registration time, such as
+"commit abc1234 registered 2 days ago". The commit is the one that first
+registered the content in force, so a later commit that leaves the policy
+unchanged does not appear. Below the bindings, the history lists binding
 and unbinding events, newest first, with actor and time, and loads older events
 on request.
 
@@ -321,7 +324,7 @@ on request.
 
 The **Compliance** section of the page shows how the owner's repositories
 [meet the policies](governance-policies.md#evaluate-compliance). For each
-bound, registered policy it names the version it evaluates.
+bound, registered policy it names the state it evaluates.
 
 The **Assignments** table has one row per assignment of the policy. It shows
 the Rule Set, the classes, the stage in force with its minimum version and
@@ -357,7 +360,7 @@ require of the repository and what it does not meet yet.
 
 - **Required Rule Sets** has one row for each Rule Set with a minimum in force:
   the minimum version, the day it came into force, the policy source with its
-  version, the version the repository binds, and the outcome. A **Failing**
+  state, the version the repository binds, and the outcome. A **Failing**
   Rule Set lists its non-passing members, including
   [unverified passes](#understand-rule-set-completeness).
 - The announced stages follow in their own table, with the Rule Set, the date,

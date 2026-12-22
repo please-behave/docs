@@ -1,6 +1,5 @@
 kind = "please-behave/policy"
 format = 2
-version = "1.0"
 
 [classes.everyone]
 type = "all"
@@ -31,24 +30,3 @@ stages = [
   { date = "2027-01-01", minimum_version = "1.0" },
   { date = "2027-04-01", minimum_version = "1.2" },
 ]
-
-[[assignments]]
-rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
-classes = ["mobile", "pilots"]
-stages = [
-  { date = "2027-02-01", minimum_version = "2.0" },
-]
-
-[[assignments]]
-rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
-classes = ["production", "regulated"]
-stages = [
-  { date = "2027-03-01", minimum_version = "2.0" },
-  { date = "2027-06-01", minimum_version = "2.1" },
-]
-
-[[waivers]]
-repository = "github.com/example-org/legacy-app"
-rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
-reason = "Replaced by sample-app and decommissioned after the migration."
-expires = "2027-05-01"

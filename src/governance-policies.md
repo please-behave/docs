@@ -12,12 +12,11 @@ so changes to it are reviewed like any other change.
 A policy is a `policy.toml` file in any directory of any repository. It must
 not sit inside a Rule or Rule Set directory. The
 [example policy](https://github.com/please-behave/docs/blob/main/examples/governance/example-policy.toml)
-shows all selectors and a waiver:
+shows all selectors:
 
 ```toml
 kind = "please-behave/policy"
 format = 2
-version = "1.0"
 
 [classes.everyone]
 type = "all"
@@ -48,32 +47,13 @@ stages = [
   { date = "2027-01-01", minimum_version = "1.0" },
   { date = "2027-04-01", minimum_version = "1.2" },
 ]
-
-[[assignments]]
-rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
-classes = ["mobile", "pilots"]
-stages = [
-  { date = "2027-02-01", minimum_version = "2.0" },
-]
-
-[[assignments]]
-rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
-classes = ["production", "regulated"]
-stages = [
-  { date = "2027-03-01", minimum_version = "2.0" },
-  { date = "2027-06-01", minimum_version = "2.1" },
-]
-
-[[waivers]]
-repository = "github.com/example-org/legacy-app"
-rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
-reason = "Replaced by sample-app and decommissioned after the migration."
-expires = "2027-05-01"
 ```
 
-The header declares `kind = "please-behave/policy"`, `format = 2` and the
-policy's own `version` in `A.B` or `A.B.C` form. The version belongs to the
-policy and is independent of the Rule Set versions it names.
+The header declares `kind = "please-behave/policy"` and `format = 2`. A policy
+has no version of its own: [the state registered last applies](#which-state-applies).
+
+The assignments and the waiver for the Rule Set `security` are in
+[a file of their own](#split-assignments-into-files).
 
 ### Classes
 
@@ -138,28 +118,29 @@ the repository is evaluated as if the waiver never existed.
 ### Request, review and retire a waiver
 
 A waiver is a change to the policy, so it takes the same path as any other
-change. It takes effect when the policy version that contains it is
-registered, and not earlier.
+change. It takes effect when the policy state that contains it is registered,
+and not earlier.
 
 1. **Request.** The owner of the repository opens a pull request to the policy
    repository that adds a `[[waivers]]` entry with the reason and the expiry
-   date and raises the policy's `version`. The same version with different
-   content is a [conflict](#version-a-policy).
+   date. The entry belongs in the [assignment file](#split-assignments-into-files)
+   of the Rule Set if there is one, otherwise in `policy.toml`.
 2. **Review.** Restrict write access to the policy repository, for example
-   with a code owners rule on `policy.toml` and a protected `main` branch, so
-   that the governance owner approves every waiver. The pull request and the Git
-   history record who asked for the exception, why and who agreed.
+   with [code owners](#give-each-file-its-own-owner) and a protected `main`
+   branch, so that the owner of the requirement approves every waiver. The pull
+   request and the Git history record who asked for the exception, why and who
+   agreed.
    [Check the file locally](#register-a-policy) with `please register --dry-run`.
-3. **Register.** Merging to the branch registers the new version from CI. The
+3. **Register.** Merging to the branch registers the new state from CI. The
    cockpit shows the repository as **Waived** from then on, and a
    [preview](#preview-the-expiry) of the expiry.
 4. **Extend.** Before the expiry, a further pull request moves `expires` to a
-   later date and raises the `version`. Where several bound policies waive the
-   same repository and Rule Set, the waiver with the latest expiry applies.
+   later date. Where several bound policies waive the same repository and Rule
+   Set, the waiver with the latest expiry applies.
 5. **Retire.** Let the waiver expire, or remove the entry in a pull request
-   that raises the `version` to end it earlier. Remove expired entries
-   in a later change: an expired waiver has no effect, but it still counts
-   against the limit on waivers per document.
+   to end it earlier. Remove expired entries in a later change: an expired
+   waiver has no effect, but it still counts against the limit on waivers per
+   document.
 
 A waiver is no reason to skip the rollout: a repository that is not ready for
 the requirement when the waiver ends turns red on the expiry date.
@@ -173,17 +154,105 @@ add an announced stage ahead of it. Many waivers with the same reason are a
 sign that the stage date is wrong. New repositories should start compliant
 from a template or receive a waiver.
 
-### Version a policy
+### Split assignments into files
 
-Change the policy's `version` with every change you want to register. The
-highest registered version is the current one. Versions compare numerically as
-for [Rule Sets](versioning-rules.md#choose-a-version), so `1.10` is higher than
-`1.9` and `1.0` equals `1.0.0`.
+With CLI v4.6.0 or later, the assignments and waivers of a Rule Set can live in
+a file of their own, so that each owner changes and reviews their requirement
+alone. The files are optional and sit next to the `policy.toml`:
 
-The same version with different content is a conflict, and the first
-registration of a version stays. The registration digest covers the parsed
-document without `kind` and `format`. Comments, formatting and the order of
-classes, assignments and stages do not change it.
+```text
+policies/
+├── policy.toml
+└── assignments/
+    └── security/
+        └── assignment.toml
+```
+
+The [example assignment file](https://github.com/please-behave/docs/blob/main/examples/governance/example-assignment.toml)
+completes the example policy:
+
+```toml
+kind = "please-behave/policy-assignment"
+format = 2
+rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
+
+[[assignments]]
+classes = ["mobile", "pilots"]
+stages = [
+  { date = "2027-02-01", minimum_version = "2.0" },
+]
+
+[[assignments]]
+classes = ["production", "regulated"]
+stages = [
+  { date = "2027-03-01", minimum_version = "2.0" },
+  { date = "2027-06-01", minimum_version = "2.1" },
+]
+
+[[waivers]]
+repository = "github.com/example-org/legacy-app"
+reason = "Replaced by sample-app and decommissioned after the migration."
+expires = "2027-05-01"
+```
+
+| Field | Meaning |
+| --- | --- |
+| `kind`, `format` | `"please-behave/policy-assignment"` and `2`. |
+| `rule_set` | The one Rule Set of the file, by `source`, `path` and `id`. Mandatory. |
+| `assignments` | A nonempty list of [assignments](#assignments-and-stages) without `rule_set`. Mandatory. |
+| `waivers` | A list of [waivers](#waivers) without `rule_set`. Optional. |
+
+- The directory below `assignments/` only organizes the files. Its name does not
+  have to equal the Rule Set ID.
+- A Rule Set is declared in one place. Two assignment files of a policy cannot
+  name the same Rule Set, and `policy.toml` cannot have an assignment or a
+  waiver for a Rule Set that has an assignment file.
+- Classes are declared only in `policy.toml`, because several Rule Sets share
+  them. An assignment file names the classes of its policy.
+- `policy.toml` keeps its `assignments` list. Write `assignments = []` above the
+  classes when every Rule Set has its own file.
+
+`please register` merges the files into one policy. You register, bind and
+evaluate it as a whole, and the [bounds](#bounds) apply to the merged policy.
+Moving a Rule Set into its own file does not change the policy.
+
+#### Give each file its own owner
+
+Who may change which file is up to the code host. On GitHub, name the owners in
+the `CODEOWNERS` file of the policy repository. The last matching pattern
+decides:
+
+```text
+/policies/                       @example-org/governance
+/policies/assignments/security/  @example-org/security
+/.github/                        @example-org/governance
+```
+
+Protect `main`, require pull requests with a review from code owners, and let
+nobody bypass the rule. Without this protection, `CODEOWNERS` only requests
+reviews.
+
+### Which state applies
+
+The state of a policy that was registered last is the one that applies. It is
+named by its commit and its registration time.
+
+- Registering the content that already applies changes nothing. The state keeps
+  its commit and registration time. Comments, formatting and the order of
+  classes, assignments and stages do not count as a change.
+- Any other content becomes the new state, also when it was registered before.
+  A revert therefore takes effect as soon as it is registered.
+- Running an old workflow again registers the policy of its old commit and puts
+  that state back in force.
+  [Keep registrations in order](#keep-registrations-in-order) explains how to
+  avoid and correct this.
+
+A `version` in an existing `policy.toml` is still accepted and has no effect on
+what applies.
+
+A policy without a `version` needs CLI v4.6.0, gateway v2.7.0 and ledger v2.0.0
+or later. Update the ledger, the gateway and the cockpit (v1.29.0 or later)
+before you remove the `version`.
 
 ## Register a policy
 
@@ -202,9 +271,10 @@ Check the files locally first, from the root of the checkout:
 please register --dry-run
 ```
 
-The dry run validates every committed `policy.toml` against its schema and the
-documented bounds, and sends nothing. Commit the file first: the command
-refuses staged or unstaged changes to a policy.
+The dry run validates every committed `policy.toml` and its assignment files
+against their schemas and the documented bounds, and sends nothing. An error
+names the file. Commit the files first: the command refuses staged or unstaged
+changes to them.
 
 ### Register from a governance repository
 
@@ -214,9 +284,7 @@ registers its policies as well. `please register` sends every `policy.toml` of
 the checkout after the rules, Rule Sets and deployment targets. Where the
 repository has no `.please/`, use the register-only workflow below.
 
-Each policy reports `created`, `unchanged` or `conflict` with its version and
-directory. A conflict fails the command with exit status `2`. Raise the policy's
-`version`, commit and rerun CI.
+Each policy reports `created` or `unchanged` with its directory and commit.
 
 ### Register without `.please/`
 
@@ -233,6 +301,9 @@ on:
 permissions:
   contents: read
   id-token: write
+concurrency:
+  group: register-policies-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   register:
@@ -243,16 +314,29 @@ jobs:
           persist-credentials: false
       - uses: please-behave/action@<action-commit-sha>
         with:
-          version: v4.1.0
+          version: v4.6.0
           run: 'false'
           register: 'true'
           gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
 ```
 
 Use an Action release with register-only support (v2.4.0 or later) and a CLI
-release with policy registration (v4.1.0 or later). The Job Summary lists
-created, unchanged and conflicting policies. See the
+release with assignment files (v4.6.0 or later). The Job Summary lists created
+and unchanged policies. See the
 [Action guide](https://github.com/please-behave/action/blob/main/docs/publishing.md#registering-policies-without-a-run).
+
+### Keep registrations in order
+
+Registrations that run at the same time can finish in any order, and the last
+one applies. The `concurrency` block in the workflow lets only one registration
+of a branch run at a time. If you register from another workflow, add the block
+there as well.
+
+GitHub does not guarantee that waiting runs start in the order of their commits.
+An older state can also return when someone runs an old workflow again. If the
+cockpit shows an older commit than the last one that changed the policy, run the
+workflow of the latest commit on the branch again. It registers the current
+files, and that state applies from then on.
 
 ## Bind a policy to an organization
 
@@ -260,7 +344,7 @@ An organization administrator binds a registered policy in the cockpit by
 naming its repository, branch and directory. See
 [Manage organization policies](cockpit.md#manage-organization-policies).
 
-- A binding follows the branch. A new policy version that you register on the
+- A binding follows the branch. A new policy state that you register on the
   branch applies without a change to the binding.
 - An organization can bind several policies, and several organizations can bind
   the same policy.
@@ -271,11 +355,11 @@ naming its repository, branch and directory. See
 ### Change or withdraw a policy
 
 To withdraw a policy, unbind it in the cockpit. The repository that holds the
-policy can instead register a new version without assignments.
+policy can instead register a new state without assignments.
 
-Deleting or moving the file has no effect: existing registrations and bindings
-stay. A moved file is a new policy source and needs its own binding. The same
-holds for a policy registered on another branch.
+Deleting or moving `policy.toml` has no effect: existing registrations and
+bindings stay. A moved file is a new policy source and needs its own binding.
+The same holds for a policy registered on another branch.
 
 ## Organization administrators
 
@@ -293,9 +377,8 @@ and nobody can bind or unbind a policy until it can.
 ## Evaluate compliance
 
 The ledger evaluates every repository of an owner against the policies bound
-to that owner, each at its highest registered version, at the current time in
-UTC. A policy that several owners bind applies to each owner's own
-repositories only.
+to that owner, each in the state registered last, at the current time in UTC. A
+policy that several owners bind applies to each owner's own repositories only.
 
 ### Which repositories a class selects
 
