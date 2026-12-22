@@ -62,7 +62,8 @@ and `PLEASE_GATEWAY_KEY` to the bearer key issued by the gateway operator in
 the environment that runs Git. The key variable name is fixed, and the CLI
 keeps it out of check and adapter processes. A missing gateway origin or key,
 a rejected request, or an unreachable gateway produces a warning and leaves
-the run's exit status unchanged. Each delivery request has a three-second timeout.
+the run's exit status unchanged. Each delivery request has a 30-second
+timeout; CLI v4.4.0 and earlier allow three seconds.
 
 ## Link hook runs to a commit
 
