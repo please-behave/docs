@@ -108,7 +108,7 @@ Action v2.2.0.
 
 | Reason | What it means | What to do |
 | --- | --- | --- |
-| `gateway_unreachable` | The CLI got no answer or an unreadable one. | Check the gateway origin, the network and the proxy. |
+| `gateway_unreachable` | The CLI got no answer or an unreadable one. CLI versions after v4.4.0 name the cause of a missing answer. | Check the gateway origin, the network and the proxy. A rejected TLS certificate can come from a proxy that inspects TLS. |
 | `unauthorized` | The gateway answered `401`. | Check that the credential is valid and, for GitHub OIDC, that the repository is allowed. |
 | `gateway_rejected` | Any other `4xx` status without a reason from the gateway. | Check the diagnostic and the gateway contract for the status. |
 | `invalid_receipt` | The answer did not pass the receipt validation. | Ask the operator to check that CLI and gateway releases fit together. |
