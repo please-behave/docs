@@ -1,6 +1,8 @@
 # CLI
 
-The CLI checks your repository against the rules in `.please/`. Start with
+The CLI, `please`, runs the rules in `.please/` against your repository and
+reports results. Every developer, agent environment and CI job that runs rules
+needs it. Start with
 [Getting started](getting-started.md), write rules in the
 [configuration guide](configuration.md), run and read them in
 [Running rules](running-rules.md) and let Git run them with
@@ -32,7 +34,7 @@ The context never changes the local report or a verdict.
 
 ### Authenticate with GitHub OIDC
 
-Starting with CLI v2.2.0, `please publish`, `please register`,
+`please publish`, `please register`,
 `please record release` and `please record deployment` authenticate
 exclusively with GitHub OIDC. Grant the GitHub Actions job or workflow
 `id-token: write`. If GitHub's token request environment is missing, the CLI
@@ -87,8 +89,7 @@ and [report contract](https://github.com/please-behave/cli/blob/main/why/contrac
 
 Every diagnostic of `please publish`, `please register` and `please record`
 that results from an exchange with the gateway ends with ` (reason=<code>)` or
-` (reason=<code> request_id=<uuid>)`, starting with CLI v2.8.0. The exit status
-stays `2`. Outcomes that the receipt reports for single items and errors that
+` (reason=<code> request_id=<uuid>)`. The exit status stays `2`. Outcomes that the receipt reports for single items and errors that
 arise before a request is sent carry no suffix.
 
 ```text
@@ -103,12 +104,11 @@ request ID to the operator of the gateway, who can
 [follow the request](logs.md#follow-a-request) through the logs.
 
 The [Please Behave Action](#publish-from-github-actions) shows the reason and
-the request ID when the CLI release it runs provides them, starting with
-Action v2.2.0.
+the request ID.
 
 | Reason | What it means | What to do |
 | --- | --- | --- |
-| `gateway_unreachable` | The CLI got no answer or an unreadable one. CLI versions after v4.4.0 name the cause of a missing answer. | Check the gateway origin, the network and the proxy. A rejected TLS certificate can come from a proxy that inspects TLS. |
+| `gateway_unreachable` | The CLI got no answer or an unreadable one. The CLI names the cause of a missing answer. | Check the gateway origin, the network and the proxy. A rejected TLS certificate can come from a proxy that inspects TLS. |
 | `unauthorized` | The gateway answered `401`. | Check that the credential is valid and, for GitHub OIDC, that the repository is allowed. |
 | `gateway_rejected` | Any other `4xx` status without a reason from the gateway. | Check the diagnostic and the gateway contract for the status. |
 | `invalid_receipt` | The answer did not pass the receipt validation. | Ask the operator to check that CLI and gateway releases fit together. |
@@ -128,30 +128,15 @@ The authoritative tables are the
 [gateway reasons](https://github.com/please-behave/gateway/blob/main/why/contracts/ingest/attestation.md#reasons-for-rejections)
 (`gateway:CON-0001`) and the
 [CLI diagnostic suffix](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/record.md#diagnostic-suffix)
-(`cli:CON-0015`). The gateway sends reasons starting with Gateway v1.0.1.
+(`cli:CON-0015`).
 
 ## How the cockpit verifies rule results
 
 The cockpit shows a result as **verified** when the ledger finds a registration
-with the same rule identity, version, digest scheme and digest. The rule
-identity consists of the source repository, the directory path within that
-repository and the rule ID. The digest identifies the registered rule details.
-Verification describes the match independently of the reported outcome, so a
-failed check can be verified.
-
-- **Unregistered** means the result carries no version or the ledger has no
-  registration for that identity and version in the same digest scheme. Rules
-  defined in your own project need a registration from your project's CI.
-  A rule sourced only from a local path or file URL lacks a publishable identity.
-- **Mismatch** means a registration exists for the identity and version, but
-  the reported digest differs within the same scheme.
-
-The ledger retains unverified results and checks them again when read. A later
-matching registration can make an earlier result verified without republishing
-the report. See [Register rule and Rule Set versions](registering-rules.md).
-A `PASS` counts toward [Rule Set completeness](cockpit/evidence.md#what-verified-means)
-only when verified. To resolve an unverified result, see
-[Why a result shows as unverified](versioning-rules.md#why-a-result-shows-as-unverified).
+with the same rule identity, version and digest. Only a verified `PASS` counts
+toward [Rule Set completeness](cockpit/evidence.md#what-verified-means).
+[What verified covers](versioning-rules.md#what-verified-covers) explains what
+the digest holds and why a result can be unverified.
 
 ## Publish from GitHub Actions
 
@@ -163,7 +148,7 @@ gateway origin in the `PLEASE_GATEWAY_URL` secret and pass it to the
 ```yaml
 - uses: please-behave/action@<action-commit-sha>
   with:
-    version: v2.2.0
+    version: v4.6.0
     checks-only: 'true'
     gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
 ```
@@ -184,7 +169,7 @@ jobs:
     steps:
       - uses: please-behave/action@<action-commit-sha>
         with:
-          version: v2.4.0
+          version: v4.6.0
           execution-point: release
           gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
           context: jdk-${{ matrix.jdk }}
@@ -202,7 +187,7 @@ configuration error and fails the step regardless of that setting.
 
 ### Link the Job Summary to the cockpit
 
-Starting with Please Behave Action v2.5.0, `cockpit-links` defaults to `'false'`.
+The Action input `cockpit-links` defaults to `'false'`.
 To opt in, set the GitHub Actions configuration variable `PLEASE_COCKPIT_URL`
 in the repository or its organization. Use an HTTP or HTTPS origin such as
 `https://cockpit.example.org`, without credentials, a path, query or fragment.

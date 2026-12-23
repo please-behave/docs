@@ -6,6 +6,8 @@ verification hooks each run the execution point of the same name. The
 [commit links](#link-hook-runs-to-a-commit) up to date; nothing is sent before a push.
 Run the `check` point and custom points directly, for example in CI.
 
+Use them when rules should run without anyone remembering to start them.
+
 ## Install and update hooks
 
 You never write hooks yourself. `please sync` derives the hooks you need from
@@ -63,11 +65,11 @@ the environment that runs Git. The key variable name is fixed, and the CLI
 keeps it out of check and adapter processes. A missing gateway origin or key,
 a rejected request, or an unreachable gateway produces a warning and leaves
 the run's exit status unchanged. Each delivery request has a 30-second
-timeout; CLI v4.4.0 and earlier allow three seconds.
+timeout.
 
 ## Link hook runs to a commit
 
-With CLI v4.3.0 or later, `please sync` installs the reporting hooks
+`please sync` installs the reporting hooks
 `post-commit`, `post-merge` and `post-rewrite`, and a reporting section in
 `pre-push`, when `publish.run_at` includes `pre-commit` or `commit-msg`. The
 reporting hooks never block Git: a failure produces a warning. They never
@@ -122,9 +124,8 @@ has no reported commit. The run page shows the full ID under
 [commit page](cockpit/evidence.md#the-commit-page) shows the pushes that
 contained the commit.
 
-Push records need CLI v4.3.0, [Gateway v2.3.0](gateway.md#authorize-submissions)
-and Ledger v1.22.0. The commit page shows them from Ledger v1.23.0. A CLI older than v4.3.0 sends a commit link from `post-commit`
-instead, which the gateway and ledger still accept, but it does not follow
+A CLI older than the current one can still send a commit link from
+`post-commit`, which the gateway and ledger accept, but it does not follow
 rewrites.
 
 ## Ownership and conflicts

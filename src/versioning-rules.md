@@ -6,6 +6,8 @@ and how to declare code that a rule shares with others. See
 [Register rule and Rule Set versions](registering-rules.md) for the registration
 workflow.
 
+You need it when you publish rules that others run.
+
 ## Choose a version
 
 A rule or Rule Set [version](configuration.md#rule-version) has the form `A.B`
@@ -78,12 +80,15 @@ that the outcome is reproducible.
 
 ### Why a result shows as unverified
 
-- **Mismatch.** A local run digests the files Git tracks with their working-tree
+- **Mismatch.** A registration exists for the identity and version, but the
+  reported digest differs. A local run digests the files Git tracks with their working-tree
   content. An uncommitted change to a covered file shows as a mismatch, and
   `please register` fails until you commit it.
-- **Unregistered.** Starting with CLI v3.0.0, the digest has a new format.
-  Results from an older CLI keep their format and can only verify against
-  registrations in the same format.
+- **Unregistered.** The result carries no version, or the ledger has no
+  registration for that identity and version in the same digest format. Rules
+  of your own project need a registration from your project's CI. A rule
+  sourced only from a local path or file URL has no publishable identity.
+  Results from a CLI before v3 keep an older digest format.
 
 If the rule version is missing from the registry, ask the rule owner to
 [register it](registering-rules.md). If the result came from a CLI that uses
@@ -91,8 +96,11 @@ an older digest scheme than the registration, update the CLI and run and
 publish the check again. For a mismatch, use the registered rule files, or
 give changed files a new version and register it before running again.
 
-See [How the cockpit verifies rule results](cli.md#how-the-cockpit-verifies-rule-results)
-for the states.
+The identity is the source repository, the directory of the rule in it and the
+rule ID. The ledger keeps unverified results and checks them again when they are
+read, so a later matching registration can verify an earlier result without a
+new report. Verification is independent of the outcome: a failed check can be
+verified.
 
 ## Share code between rules
 
@@ -124,13 +132,3 @@ Give each of those rules a new version.
 A rule directory at the repository root is allowed. It covers the whole
 repository, so every commit needs a new version. Use it only for a repository
 that consists of that one rule.
-
-## Upgrade to CLI v3
-
-Starting with CLI v3.0.0:
-
-- Registration fails for every rule and Rule Set until you give it a new
-  version, because the ledger accepts only the new digest format. Raise each
-  version in the repository that owns it, commit and rerun registration.
-- Older CLIs cannot load three-part versions. Keep two-part versions until
-  every repository that imports your rules uses CLI v3.0.0 or later.

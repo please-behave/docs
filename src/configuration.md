@@ -6,6 +6,8 @@ write them. The binding definitions are the
 [configuration contracts](https://github.com/please-behave/cli/tree/main/why/contracts/configuration)
 in the CLI repository; if this guide and a contract differ, the contract is right.
 
+You need it when you add or change rules in a repository.
+
 Three concepts structure the configuration:
 
 - A **Rule** states one expectation. It is either a **check**, a command whose
@@ -23,7 +25,7 @@ results. `please help` lists all commands and options.
 
 ## Files and validation
 
-CLI 3.1.0 introduced configuration format 2. `please init` creates this layout:
+`please init` creates this layout in configuration format 2:
 
 ```text
 .please/
@@ -74,8 +76,9 @@ The CLI excludes the header from Rule and Rule Set digests.
 ### Migrate from format 1
 
 A project with no `format` in `.please/config.toml`, or with `format = 1`,
-uses the legacy layout. The CLI accepts format 1 until the next major release.
-Make the following changes together, since the CLI rejects a mix of layouts.
+uses the legacy layout. The CLI no longer accepts it and rejects definitions
+without document headers, imported ones included. Make the following changes
+together.
 
 1. Move each check and review directory from `.please/checks/` or
    `.please/reviews/` to `.please/rules/checks/` or `.please/rules/reviews/`.
@@ -317,6 +320,22 @@ violation exit code to 1 and their own failures to 2.
 
 Signals, a command that cannot start, output capture failures and timeouts are
 `ERROR` as well. A failing or erroring check blocks success and prevents reviews.
+
+### Run a check only for relevant changes
+
+A check can declare the same trigger as a
+[review](#run-a-review-only-for-relevant-changes):
+
+```toml
+[check.trigger]
+changed_files = ["src/**", "Cargo.lock"]
+```
+
+The trigger is evaluated only at `pre-commit` and `commit-msg`, against the
+staged files, and at `pre-push`, against the files being pushed. Without a
+matching file the check is omitted from the run. At `check` and custom points,
+and when the changes cannot be determined, it always runs. A check that a
+selected check depends on runs whatever its own trigger says.
 
 ### Shared resources
 
@@ -612,8 +631,7 @@ rules = [
 | `run_at` | Required | Execution points of the set. |
 | `rules` | Required | Member Rule directories relative to the repository root. An empty list is allowed. |
 
-CLI v0.23.0 introduced display names for local and imported Rule Sets. The set
-ID remains the technical identifier. Changing the label preserves references,
+The set ID remains the technical identifier. Changing the label preserves references,
 selection, ordering, execution and rule digests.
 See the [display name contract](https://github.com/please-behave/cli/blob/main/why/contracts/configuration/discovery.md#rule-set-display-names)
 and the [registration guide](registering-rules.md#prepare-the-repository).
@@ -686,7 +704,7 @@ remove both and identifies the credential used for each delivery path.
 
 `run_at` defaults to an empty list and accepts only `pre-commit`, `commit-msg`,
 and `pre-push` for [automatic attestation delivery](git-hooks.md#report-hook-runs).
-With CLI v4.3.0 or later, selecting `pre-commit` or `commit-msg` also enables
+Selecting `pre-commit` or `commit-msg` also enables
 [commit linking](git-hooks.md#link-hook-runs-to-a-commit) when you run
 `please sync`. It installs the `post-commit`, `post-merge` and `post-rewrite`
 hooks and a reporting section in `pre-push`, which sends the push record.

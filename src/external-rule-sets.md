@@ -9,6 +9,8 @@ described in the [configuration guide](configuration.md); the binding definition
 [configuration contracts](https://github.com/please-behave/cli/tree/main/why/contracts/configuration)
 in the CLI repository. If this guide and a contract differ, the contract is right.
 
+You need this when several repositories share rules.
+
 ## A shared repository
 
 An import selects one directory of the repository, which defines exactly one Rule
@@ -85,9 +87,8 @@ test -s CHANGELOG.md
 
 A Rule Set uses the same fields as a [local one](configuration.md#rule-sets),
 including the optional `name` display label. Add a
-[document header](configuration.md#document-headers) to new shared definitions.
-During the format 1 compatibility window, the CLI also accepts imported
-definitions without headers. Imports use these conventions:
+[document header](configuration.md#document-headers) to every shared definition.
+Imports use these conventions:
 
 - `rules` entries are Rule directories relative to the **repository root**, not
   Rule IDs and not paths relative to the set. Each directory must sit directly

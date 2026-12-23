@@ -7,10 +7,12 @@ organization administrator binds it to the organization in the
 [cockpit](cockpit/policies.md#bind-a-policy). The policy stays in code,
 so changes to it are reviewed like any other change.
 
+You need one when Rule Sets should be mandatory across repositories.
+
 ## Write a policy document
 
 A policy is a `policy.toml` file in any directory of any repository. It must
-not sit inside a Rule or Rule Set directory. The
+not sit inside a Rule or Rule Set directory or a shared path that a Rule declares. The
 [example policy](https://github.com/please-behave/docs/blob/main/examples/governance/example-policy.toml)
 shows all selectors:
 
@@ -388,7 +390,7 @@ policy that several owners bind applies to each owner's own repositories only.
   the list is enough. Comparison is exact and case-sensitive. A true/false
   property compares as the text `true` or `false`, as in the class `regulated`
   of the example.
-- A `repositories` list selects the repositories it names.
+- A `repositories` list selects the repositories it names, ignoring case.
 
 Forks count only when a `repositories` list names them; `all` and `attribute`
 classes skip them. Archived repositories are in no scope. While the

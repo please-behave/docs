@@ -1,5 +1,6 @@
 # Docker Compose example
 
+This example is for trying Please Behave on one machine, not for production.
 Run the gateway, ledger, cockpit, and PostgreSQL locally, then send a Git-hook
 attestation and read it back from the ledger. You need Docker with the
 `docker compose` plugin, Git, and [Please Behave CLI](https://github.com/please-behave/cli/releases)
@@ -36,7 +37,6 @@ with the new version.
   configured for API-key authentication only. Use it to report hook
   attestations. To submit CI evidence, registrations or facts, configure a
   gateway with [GitHub OIDC](cli.md#authenticate-with-github-oidc).
-  Gateway v0.10.0 predates the [current API-key restrictions](gateway.md#authorize-submissions).
 - The cockpit uses the second published port, `http://127.0.0.1:8081`.
   See [Optional GitHub sign-in](#optional-github-sign-in) for browser access.
 

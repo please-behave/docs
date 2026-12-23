@@ -8,6 +8,9 @@ Keeping registration in the owner's CI ties the record to a traceable checkout
 of the committed definitions. Make it a deliberate workflow step. Neither
 `please run` nor Git hooks trigger registration.
 
+You need it when results of your rules should count as verified, for example for
+a requirement of a policy.
+
 ## Prepare the repository
 
 Set an [owner-assigned version](configuration.md#rule-version) in every
@@ -37,8 +40,8 @@ From the root of the checkout, run:
 please register --dry-run
 ```
 
-The dry run prepares the same rule, Rule Set and deployment target documents
-as registration. It requires no gateway URL or OIDC token and sends no
+The dry run prepares the same rule, Rule Set, deployment target and policy
+documents as registration. It requires no gateway URL or OIDC token and sends no
 requests. Both modes check the committed knowledge files against their
 schemas. An invalid document returns exit status `1` and reports the file
 path, rule or set ID, field and reason.
@@ -129,7 +132,7 @@ jobs:
           persist-credentials: false
       - uses: please-behave/action@<action-commit-sha>
         with:
-          version: v3.1.0
+          version: v4.6.0
           checks-only: 'true'
           gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
           register: 'true'

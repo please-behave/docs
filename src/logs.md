@@ -6,11 +6,11 @@ component to the next. This page is for operators. Workflow authors find the
 reason codes of a failed delivery in
 [Diagnose a failed delivery](cli.md#diagnose-a-failed-delivery).
 
+You need them when you operate the services or follow a failed delivery.
+
 ## Read a log line
 
-Every component writes one JSON object per line to standard error. The
-ledger writes to standard error starting with Ledger v1.4.0 and wrote to
-standard output before.
+Every component writes one JSON object per line to standard error.
 
 ```json
 {"timestamp":"2026-01-01T12:00:00.000000Z","level":"INFO","message":"request completed","route":"/v1/attestations","status":201,"duration_ms":12,"target":"gateway","span":{"request_id":"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"}}
@@ -57,12 +57,12 @@ a level such as `debug`, or directives such as `info,gateway=debug`. The
 default is `info`. A value that cannot be parsed stops the component at start,
 and the message names the variable.
 
-| Variable | Component | Introduced in |
-| --- | --- | --- |
-| `GATEWAY_LOG` | [Gateway](gateway.md) | Gateway v1.0.1 |
-| `LEDGER_LOG` | [Ledger](ledger.md), including `ledger migrate` | Ledger v1.4.0 |
-| `COCKPIT_LOG` | [Cockpit](cockpit.md) | All supported releases |
-| `GITHUB_COLLECTOR_LOG` | [GitHub collector](github-collector.md) | GitHub collector v1.3.0 |
+| Variable | Component |
+| --- | --- |
+| `GATEWAY_LOG` | [Gateway](gateway.md) |
+| `LEDGER_LOG` | [Ledger](ledger.md), including `ledger migrate` |
+| `COCKPIT_LOG` | [Cockpit](cockpit.md) |
+| `GITHUB_COLLECTOR_LOG` | [GitHub collector](github-collector.md) |
 
 ## Follow a request
 
@@ -72,10 +72,10 @@ request is handled carries it as `span.request_id`. Events do not repeat it.
 
 | Component | Request ID |
 | --- | --- |
-| Gateway | Generates an ID for every request, ignores a value that the client sends, returns it in the response header `X-Request-Id` and sends it to the ledger. Available starting with Gateway v1.0.1. |
-| Ledger | Uses the ID of the request when it carries exactly one valid value and generates its own otherwise. It never returns the header and never changes an answer because of it. Available starting with Ledger v1.4.0. |
+| Gateway | Generates an ID for every request, ignores a value that the client sends, returns it in the response header `X-Request-Id` and sends it to the ledger. |
+| Ledger | Uses the ID of the request when it carries exactly one valid value and generates its own otherwise. It never returns the header and never changes an answer because of it. |
 | Cockpit | Generates an ID for every browser request and sends it to the ledger. |
-| GitHub collector | Generates an ID for every delivery to the ledger. Available starting with GitHub collector v1.3.0. |
+| GitHub collector | Generates an ID for every delivery to the ledger. |
 
 The cockpit and the collector start their own chains. Their IDs do not appear
 in the gateway log.

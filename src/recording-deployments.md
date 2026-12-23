@@ -5,6 +5,8 @@ which version or commit went to a target. A repository such as
 `github.com/example/infra` can own the target and report the deployment of
 software from `github.com/example/app`. The command only sends a fact.
 
+You need it when you want to see what runs where.
+
 ## Declare and register a target
 
 In the repository that manages the target, add a top-level entry to
@@ -80,7 +82,7 @@ A step with `run: 'false'` can report a deployment on its own.
 ```yaml
 - uses: please-behave/action@<action-commit-sha>
   with:
-    version: v2.2.0
+    version: v4.6.0
     run: 'false'
     gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
     deployment-target: production

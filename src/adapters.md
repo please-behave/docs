@@ -6,6 +6,8 @@ AI provider, including timeouts, retries, backoff and budgets of that
 communication. Please Behave only bounds one adapter invocation by its configured
 deadline and output limits, and it ships no adapter.
 
+You need one only if you use reviews.
+
 Describe the adapter in an
 [adapter profile](configuration.md#configure-an-adapter-profile) and select the
 profile in a review, or set `default_adapter` in `.please/config.toml`. The

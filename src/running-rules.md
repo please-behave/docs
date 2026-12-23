@@ -6,6 +6,8 @@ reading results and the exit codes of all commands. Checks and reviews are
 together called **Rules**; the [configuration guide](configuration.md) explains
 how to write them.
 
+You need this page to run rules by hand or in CI and to read what they report.
+
 ## Execution points
 
 The default execution point is `pre-push`. Select another one with `--at`. The
@@ -104,7 +106,7 @@ appear in results.
 compares the report's snapshot with your working tree and reports one of:
 
 - `CURRENT`: nothing relevant changed since the run.
-- `STALE`: files changed since the run.
+- `STALE`: files or `HEAD` changed since the run.
 - `UNKNOWN`: the snapshot is incomplete, so the comparison is not possible.
 
 Only hashes are stored, so line counts of changes are unavailable. Use

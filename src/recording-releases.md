@@ -6,6 +6,8 @@ rules, reads no report and creates no release. It also triggers nothing: the
 [ledger](ledger.md) stores the fact and the [cockpit](cockpit.md) shows it.
 Record a release after your workflow has published it.
 
+You need it when the cockpit should show what was verified for each release.
+
 ## Record a release from the CLI
 
 From the checkout root in CI, pass the gateway origin and the version. Set up
@@ -48,7 +50,7 @@ The step runs after the publication and needs no governance run.
 ```yaml
 - uses: please-behave/action@<action-commit-sha>
   with:
-    version: v2.2.0
+    version: v4.6.0
     run: 'false'
     gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
     release-version: ${{ github.ref_name }}

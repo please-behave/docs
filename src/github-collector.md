@@ -1,7 +1,8 @@
 # GitHub collector
 
 The collector periodically inventories the GitHub repositories you configure
-and samples their default-branch heads. The ledger uses the inventory to show
+and samples their default-branch heads. You need it for the cockpit: without it
+nobody has access to any repository there. The ledger uses the inventory to show
 repositories that have never sent an attestation and the sampled heads to tell
 whether check evidence has arrived for the observed commit. Archived
 repositories stay in the inventory with their archive flag. The collector
@@ -47,9 +48,30 @@ See [GitHub's token setup guide](https://docs.github.com/en/authentication/keepi
 and the [collector configuration requirements](https://github.com/please-behave/github-collector/blob/main/why/requirements/REQ-0001.yaml).
 To run the service locally, follow the [Docker Compose example](example-setup.md#optional-github-collector).
 
+## Install, upgrade and troubleshoot
+
+The collector is one container without a database and without a network port of
+its own. It keeps cached answers from GitHub in memory only, so to upgrade or
+restart it, replace the container. It stops cleanly on `SIGTERM`. It exits at
+start when a required setting is missing or invalid, and names the variable.
+
+The collector delivers to the ledger, so upgrade the ledger first when a new
+collector feature needs a newer ledger.
+
+| Symptom | What to check |
+| --- | --- |
+| The collector does not start | The message names the variable. |
+| A warning for a failed GitHub read | The token of the named owner: validity, expiry and permissions. A failed owner does not stop the others. |
+| `ledger delivery` with `request_failed` | The ledger URL and network. The collector delivers the same sync again. |
+| `ledger delivery` with `ledger_rejected` or `ledger_unexpected_status` | The ledger log, with the [request ID](logs.md#follow-a-request). |
+| The cockpit says the repository list is out of date | Whether syncs arrive within the ledger's [heartbeat limit](ledger.md#configure-the-ledger). |
+
+When GitHub limits requests, the collector waits for the reset time GitHub names,
+or at least a minute, and then continues.
+
 ## Find the CODEOWNERS file
 
-Starting with GitHub Collector v1.6.0, the collector checks the default branch
+The collector checks the default branch
 of each active repository in scope for `.github/CODEOWNERS`, `CODEOWNERS`,
 and `docs/CODEOWNERS` in that order.
 It reads only GitHub object IDs and reports the first matching path to the
