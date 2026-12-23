@@ -1,4 +1,4 @@
-# Getting started
+# Get started
 
 This page takes you from an empty Git repository to a first saved report. You
 need Git and the [Please Behave CLI](https://github.com/please-behave/cli/releases)
@@ -43,6 +43,20 @@ please run
 
 The run ends with `FAIL`, names the Rule that prevented success and exits with
 code 1. Set `enabled` back to `false` when you are done.
+
+## See it in the cockpit
+
+The steps above work without a server. To have your repository appear in the
+cockpit, your team needs the server components
+([Operator](find-your-way/operator.md)). Then:
+
+1. Install the Git hooks with `please sync`, so the rules run before a commit
+   and a push.
+2. Run the rules in CI and send the result with
+   [`please publish`](cli.md#publish-a-report). The first CI run that arrives
+   makes the repository checked.
+3. Optionally, [bind a policy](cockpit/policies.md#bind-a-policy) to require
+   Rule Sets. Without one, a repository is judged by its latest CI run only.
 
 ## Next steps
 

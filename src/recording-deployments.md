@@ -126,5 +126,5 @@ its Rule Set incomplete.
 A later attestation, matching release or matching rule registration can change
 the evidence on the next read. A deployment is reported evidence from the
 sender. Its receipt time tells you when the ledger received the report. See
-[Evidence and its limits](overview.md#evidence-and-its-limits) and the
+[Evidence and its limits](how-it-works.md#evidence-and-its-limits) and the
 [ledger deployments contract](https://github.com/please-behave/ledger/blob/main/why/contracts/read/deployments.md).

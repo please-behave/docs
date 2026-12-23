@@ -1,7 +1,16 @@
 # Summary
 
-- [Overview](overview.md)
-- [Getting started](getting-started.md)
+- [Start](overview.md)
+- [Get started](getting-started.md)
+- [Find your way](find-your-way.md)
+  - [Developer or team lead](find-your-way/developer.md)
+  - [Governance owner](find-your-way/governance-owner.md)
+  - [Rule author](find-your-way/rule-author.md)
+  - [Auditor](find-your-way/auditor.md)
+  - [Release approver](find-your-way/release-approver.md)
+  - [Operator](find-your-way/operator.md)
+- [How it works](how-it-works.md)
+- [Frequent questions](faq.md)
 - [Components]()
   - [CLI](cli.md)
     - [Configuration](configuration.md)

@@ -71,7 +71,7 @@ authenticated and how many results are verified:
 - **GitHub OIDC:** CI proved which repository's workflow sent it.
 - **API key:** the sender named the repository itself; it is not proven.
 
-See [evidence and its limits](../overview.md#evidence-and-its-limits).
+See [evidence and its limits](../how-it-works.md#evidence-and-its-limits).
 
 ## What verified means
 

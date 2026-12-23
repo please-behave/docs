@@ -1,62 +1,58 @@
-# Overview
+# Please Behave
 
-Please Behave shows the results of development rules for each repository.
-Teams define those rules alongside their code and use the reported outcomes
-to see which rules passed, failed, or could not be evaluated for a given run.
+Please Behave runs the development rules that you keep in your repository, on
+your machine and in CI. A rule is a command that must succeed, or a question
+that an AI reviewer answers about your change. A web interface, the *cockpit*,
+shows for every repository whether the reported rules passed.
+
+## One rule, from file to cockpit
+
+A rule that requires a README with some text, in
+`.please/rules/checks/readme/rule.toml`:
+
+```toml
+kind = "please-behave/rule"
+format = 2
+id = "repository-readme"
+name = "README present"
+description = "Require a nonempty README"
+run_at = ["pre-push", "check"]
+
+[check]
+command = "test -s README.md"
+```
+
+`run_at` says when the rule runs: before a Git push (`pre-push`) and in CI
+(`check`). Without a README, `please run` answers in your terminal:
+
+```text
+[1/1] FAIL    · README present — Require a nonempty README · 0.0 s
+  Check reported a violation; inspect captured output with please status --details
+
+FAIL · 1 rules · 1 failed · 0.6 s · report 1
+```
+
+When CI runs the rules and sends the result, the cockpit shows the repository as
+**To fix** with the reason *The latest CI run failed*. Once a CI run passes, and
+nothing else that is required is open, it is **In order**.
+
+## I want to…
+
+| I want to… | Start here |
+| --- | --- |
+| make my repository pass, or understand why it does not | [Developer or team lead](find-your-way/developer.md) |
+| decide which rules are mandatory, for whom and from when | [Governance owner](find-your-way/governance-owner.md) |
+| write rules and share them | [Rule author](find-your-way/rule-author.md) |
+| check what was verified in the past | [Auditor](find-your-way/auditor.md) |
+| decide whether a version may ship | [Release approver](find-your-way/release-approver.md) |
+| install and run the server components | [Operator](find-your-way/operator.md) |
+
+## Get started
+
+[Get started](getting-started.md) takes you to a first run in your own
+repository. You need no server for it. [How it works](how-it-works.md) shows how
+results reach the cockpit, and the [frequent questions](faq.md) answer what
+people ask most.
+
 The [central Why](https://github.com/please-behave/why/tree/main/why) explains
-the purpose and principles behind this approach.
-
-## How a report reaches the cockpit
-
-{{#include report-flow.svg}}
-
-1. The [CLI](cli.md) runs checks and reviews and saves a local report.
-   It can send a summary as an **attestation** through
-   [hook reporting](git-hooks.md#report-hook-runs) or
-   [publication from CI](cli.md#publish-a-report).
-2. The [gateway](gateway.md) authenticates the sender, validates the
-   attestation, and forwards it to the ledger with the authenticated sender.
-3. The [ledger](ledger.md) stores the attestation in PostgreSQL and serves it
-   through its read API.
-4. The [cockpit](cockpit.md) reads from the ledger. After signing in, you can see
-   [reported runs and their rule results](cockpit/evidence.md).
-
-The [GitHub collector](github-collector.md) independently sends the ledger a
-repository inventory and observations of default-branch heads. This lets the
-[cockpit](cockpit/overview.md) show repositories that
-have never reported check evidence.
-
-## Evidence and its limits
-
-An attestation carries the report format version, repository identity,
-execution point, overall verdict, and each result's rule ID, kind, and
-status. A sender can add a context, a short label that tells apart parallel
-runs of one execution point, such as the jobs of a CI matrix. Set one only
-for that purpose; a single run needs none and is reported without it. Detailed output, review findings, and local paths stay in the local
-report. Review pass and check pass remain distinguishable through the rule
-kind. See the [CLI report contract](https://github.com/please-behave/cli/blob/main/why/contracts/report/document.md#publishing-evidence).
-
-An API key identifies its developer or agent environment by the configured
-sender label. Its repository is self-asserted. The context is
-self-reported like the agent. GitHub OIDC identifies the CI
-sender by the verified workflow repository. The agent and verdict are
-claims made by the sender. Acceptance confirms that the ledger stored the
-submission. Commit evidence and repository status use only attestations
-from the `check` execution point. Attestations of other points, such as
-`release`, are informational: they appear in the histories and change neither
-status nor evidence.
-
-CI platforms without an OIDC adapter can run rules and save local reports.
-They cannot send commit evidence, register versions or targets, or record
-release or deployment facts. See
-[DEC-0030, API Keys Serve Agent Environments](https://github.com/please-behave/why/blob/main/why/decisions/DEC-0030.yaml).
-
-Reported runs are an incomplete record. Automatic delivery attempts happen
-during the run, with no later retry. See
-[DEC-0029, Hook-Bound Execution Points Report Like Any Attestation](https://github.com/please-behave/why/blob/main/why/decisions/DEC-0029.yaml).
-
-Deterministic checks interpret command results and are reproducible. AI
-reviews depend on the evidence they receive and can reach different judgments
-across runs. A review pass records the review's judgment for that run and
-carries no proof that the requirement is satisfied. See
-[DEC-0002, Verdicts Carry Their Evidential Weight](https://github.com/please-behave/why/blob/main/why/decisions/DEC-0002.yaml).
+the purpose and principles behind Please Behave.

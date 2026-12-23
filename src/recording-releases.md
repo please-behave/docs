@@ -95,7 +95,7 @@ its commit.
 
 A later attestation for the commit or a matching registration can change the
 evidence on the next read. See
-[Evidence and its limits](overview.md#evidence-and-its-limits).
+[Evidence and its limits](how-it-works.md#evidence-and-its-limits).
 
 See the cockpit contracts for the
 [releases](https://github.com/please-behave/cockpit/blob/main/why/contracts/browser/latest-releases.md)

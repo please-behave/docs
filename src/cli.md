@@ -71,7 +71,7 @@ that supports it forwards the duration to the ledger; see
 [Publish rule durations](cockpit/operate.md#publish-rule-durations).
 
 The gateway receives only the summary described in
-[Evidence and its limits](overview.md#evidence-and-its-limits); captured
+[Evidence and its limits](how-it-works.md#evidence-and-its-limits); captured
 output, findings and explanations stay local. A successful `please publish`
 exit confirms gateway acceptance. The saved
 verification verdict stays as recorded by the run. On failure, read the CLI's
