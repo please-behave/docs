@@ -61,7 +61,7 @@ and the message names the variable.
 | --- | --- | --- |
 | `GATEWAY_LOG` | [Gateway](gateway.md) | Gateway v1.0.1 |
 | `LEDGER_LOG` | [Ledger](ledger.md), including `ledger migrate` | Ledger v1.4.0 |
-| `COCKPIT_LOG` | [Cockpit](cockpit.md) | Cockpit v1.6.0 |
+| `COCKPIT_LOG` | [Cockpit](cockpit.md) | All supported releases |
 | `GITHUB_COLLECTOR_LOG` | [GitHub collector](github-collector.md) | GitHub collector v1.3.0 |
 
 ## Follow a request
@@ -74,7 +74,7 @@ request is handled carries it as `span.request_id`. Events do not repeat it.
 | --- | --- |
 | Gateway | Generates an ID for every request, ignores a value that the client sends, returns it in the response header `X-Request-Id` and sends it to the ledger. Available starting with Gateway v1.0.1. |
 | Ledger | Uses the ID of the request when it carries exactly one valid value and generates its own otherwise. It never returns the header and never changes an answer because of it. Available starting with Ledger v1.4.0. |
-| Cockpit | Generates an ID for every browser request and sends it to the ledger. Available starting with Cockpit v1.6.0. |
+| Cockpit | Generates an ID for every browser request and sends it to the ledger. |
 | GitHub collector | Generates an ID for every delivery to the ledger. Available starting with GitHub collector v1.3.0. |
 
 The cockpit and the collector start their own chains. Their IDs do not appear

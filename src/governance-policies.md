@@ -4,7 +4,7 @@ A governance policy declares which Rule Set versions the repositories of an
 owner are expected to run, and from which date. You write it as a
 `policy.toml` file in Git, register it from CI like a rule, and an
 organization administrator binds it to the organization in the
-[cockpit](cockpit.md#manage-organization-policies). The policy stays in code,
+[cockpit](cockpit/policies.md#bind-a-policy). The policy stays in code,
 so changes to it are reviewed like any other change.
 
 ## Write a policy document
@@ -110,7 +110,7 @@ exception without a reason or an end.
   no assignment requires of it, is accepted and has no effect. It does not
   fail registration, and it takes effect if such a requirement appears later.
 - Waivers are independent of the repository
-  [monitoring modes](cockpit.md#set-how-a-repository-is-monitored).
+  [monitoring modes](cockpit/repositories.md#monitoring-modes).
 
 The waiver is in force until the day before `expires`. From the expiry date on,
 the repository is evaluated as if the waiver never existed.
@@ -143,7 +143,7 @@ and not earlier.
    document.
 
 A waiver is no reason to skip the rollout: a repository that is not ready for
-the requirement when the waiver ends turns red on the expiry date.
+the requirement when the waiver ends is **To fix** from the expiry date on.
 
 ### Prefer a later stage over many waivers
 
@@ -342,7 +342,7 @@ files, and that state applies from then on.
 
 An organization administrator binds a registered policy in the cockpit by
 naming its repository, branch and directory. See
-[Manage organization policies](cockpit.md#manage-organization-policies).
+[Manage organization policies](cockpit/policies.md#bind-a-policy).
 
 - A binding follows the branch. A new policy state that you register on the
   branch applies without a change to the binding.
@@ -370,7 +370,7 @@ for their repository only.
 
 The [collector](github-collector.md#read-organization-owners) reads the owners
 and the ledger keeps them with the time of the reading. A list older than the
-[24-hour limit](cockpit.md#control-who-sees-what) grants nobody administration.
+[24-hour limit](cockpit/operate.md#who-sees-what) grants nobody administration.
 Where the collector cannot read the owners, nobody administers the organization
 and nobody can bind or unbind a policy until it can.
 
@@ -405,17 +405,17 @@ production repository of the mobile team needs `security` 2.0 from
 
 The ledger evaluates every Rule Set that a stage in force requires against the
 repository's newest attestation that includes `check`, the same evidence the
-cockpit uses for [Rule Set completeness](cockpit.md#understand-rule-set-completeness).
+cockpit uses for [Rule Set completeness](cockpit/evidence.md#what-verified-means).
 A bound version with an unverified `PASS` is incomplete.
 
-| Outcome | Meaning |
-| --- | --- |
-| **No evidence** | The repository has no attestation that includes `check`. |
-| **Missing** | That attestation does not bind the Rule Set at `check`. |
-| **Outdated** | It binds the Rule Set, but every bound version is below the minimum. |
-| **Failing** | At least one bound version reaches the minimum, but none of those versions is registered and complete. |
-| **Met** | At least one bound version reaches the minimum and is registered and complete. |
-| **Waived** | A [waiver](#waivers) is in force for the repository and the Rule Set, whatever the outcome would otherwise be. |
+| Outcome | In the cockpit | Meaning |
+| --- | --- | --- |
+| **No evidence** | No CI run | The repository has no attestation that includes `check`. |
+| **Missing** | Not adopted | That attestation does not bind the Rule Set at `check`. |
+| **Outdated** | Version too old | It binds the Rule Set, but every bound version is below the minimum. |
+| **Failing** | Not passed in full | At least one bound version reaches the minimum, but none of those versions is registered and complete. |
+| **Met** | Met | At least one bound version reaches the minimum and is registered and complete. |
+| **Waived** | Waived until | A [waiver](#waivers) is in force for the repository and the Rule Set, whatever the outcome would otherwise be. |
 
 Each announced stage is evaluated the same way and reported as **Ready** or
 **Not ready**. It is a preview: an announced stage never counts against a
@@ -430,33 +430,33 @@ There is no separate state. Without a stage in force on that date the
 repository is ready. Only the waiver with the latest expiry applies, so extending
 a waiver moves the preview.
 
-### Effect on repository health
+### Effect on the repository state
 
 Every outcome other than **Met** and **Waived** for a stage in force is a
-policy finding. It
-makes the repository's [health](cockpit.md#repository-health) **Failed**, and
-**Needs attention** gives the first unmet Rule Set with its outcome as the
-reason. [Rule enforcement](running-rules.md#execution-points) is independent
-of policy outcomes.
+finding, except **No evidence**: a repository without a CI run is
+**Not checked**, not to fix. A finding makes the repository
+[**To fix**](cockpit.md#the-four-states-of-a-repository), and the cockpit names
+the first unmet Rule Set as the reason.
+[Rule enforcement](running-rules.md#execution-points) is independent of policy
+outcomes.
 
-- **Waived** is not a finding. A repository whose only unmet Rule Sets are
-  waived keeps its health, and the Rule Set is not listed in **Needs attention**.
+- **Waived** is not a finding.
 - The monitoring mode **Lenient** does not suppress policy findings. A
   repository cannot relax a requirement of its organization.
-- **Ignored** keeps the repository out of the dashboard as before. Its page
-  still shows the policy state.
+- **Ignored** makes the repository **Exempt**, so it is not counted as to fix.
+  Its page still shows what is required of it.
 
 ### Roll out a policy
 
 A stage whose date has already passed is in force from the moment you bind or
-register it, and every repository in its scope that does not meet it turns red
-at once. Roll out with an announced stage instead:
+register it, and every repository in its scope that does not meet it is
+**To fix** at once. Roll out with an announced stage instead:
 
 1. Add the assignment with a stage dated a few weeks ahead, register the
    policy and bind it, as described above.
 2. Watch readiness for the announced stage on the
-   [Policies page](cockpit.md#follow-policy-compliance) and on each
-   [repository page](cockpit.md#see-what-a-policy-requires-of-a-repository).
+   [Policies page](cockpit/policies.md) and on each
+   [repository page](cockpit/repositories.md#requirements).
    Teams update their Rule Set bindings while the stage is only a preview.
    Before a team binds the new Rule Set, or the raised version, it tries the
    import in a pull request: the CI of the pull request shows which rules fail
@@ -473,9 +473,8 @@ at once. Roll out with an announced stage instead:
 ### Hints before a stage or a waiver ends
 
 The cockpit hints at a stage that takes effect, or a waiver that expires, within
-30 days for a repository that is not ready for it. The hint appears in the
-health explanation on the repository page. It is not a finding and does not
-change the health.
+30 days for a repository that is not ready for it, for example as
+**At risk** on its page. A hint is not a finding and changes no state.
 
 ## Bounds
 

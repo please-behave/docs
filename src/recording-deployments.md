@@ -102,37 +102,24 @@ version and a commit fails the step regardless of that setting. See the
 
 ## View deployments in the cockpit
 
-The **Deployments** tab shows the latest deployment the ledger received for
-each target owner, target name and deployed repository, with one row per
-deployment. Each row shows when the ledger received the report, its version
-or commit, its evidence status, and the count of completed Rule Sets when
-there are any. Recorded versions link to the release detail. Commit-only
-reports show the short commit ID with the full ID available in a tooltip.
-
-Open the **Completed Rule Sets** summary to preview the linked chips.
-Select a chip to open the bound version of that Rule Set.
-
-The tab groups by target by default. Switch to grouping by repository or
-combine filters for target, repository and evidence status. Group headings
-show the worst visible status and its count. Entries that need attention
-appear first.
-
-Select a repository name to open its repository page. Its **Deployments**
-section shows current deployments of that repository across targets alongside
-its **Releases** and **Attestations** sections. See the
-[cockpit deployments contract](https://github.com/please-behave/cockpit/blob/main/why/contracts/browser/deployments.md)
-and the [repository page requirement](https://github.com/please-behave/cockpit/blob/main/why/requirements/REQ-0033.yaml).
+The [Deployments tab](cockpit/evidence.md#deployments) of **Evidence** shows
+what runs on each target now: the release or commit, the outcome of its CI run,
+who reported it and, for the latest release of a repository, whether that
+release was evidenced in full. You can group by target or repository. The
+[repository page](cockpit/repositories.md#delivery) shows where a repository is
+deployed. See the
+[cockpit deployments contract](https://github.com/please-behave/cockpit/blob/main/why/contracts/browser/deployments.md).
 
 ### What the evidence states mean
 
 | State | Meaning |
 | --- | --- |
-| Reported outcome | The ledger found an attestation for the deployed repository and commit that includes the `check` execution point. The view shows the newest qualifying attestation's overall result. |
-| No evidence | The commit is known, but there is no attestation for it that includes the `check` execution point in that repository. |
-| Release not recorded | The reported version has no matching release fact yet, so the ledger cannot resolve it to a commit. |
+| Passed, failed or error | The result of the newest CI run for the deployed repository and commit. |
+| Not recorded | The commit is known, but no CI run is recorded for it in that repository. |
+| Commit unknown | The reported version has no matching release fact yet, so it cannot be resolved to a commit. |
 
-The completed Rule Set count uses the same
-[verified results](cockpit.md#understand-rule-set-completeness) as other commit
+Rule Sets count only
+[verified results](cockpit/evidence.md#what-verified-means), as for other commit
 evidence. The reported outcome can be `PASS` while an unverified member leaves
 its Rule Set incomplete.
 

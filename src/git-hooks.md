@@ -115,16 +115,15 @@ link.
 
 The ledger turns each run of a record into a link. It matches a link to an
 attestation by run ID, repository and authenticated sender, and the newest
-matching link wins. In the [cockpit](cockpit.md#view-the-reported-evidence),
-the **Attestations** tab shows the linked commit when the attestation has no
-reported commit. The attestation detail shows the full ID under
+matching link wins. In the [cockpit](cockpit/evidence.md),
+the [Runs tab](cockpit/evidence.md#runs) shows the linked commit when the run
+has no reported commit. The run page shows the full ID under
 **Commit linked by the sender's local hook**, and the
-[commit page](cockpit.md#inspect-a-commit) shows the pushes that contained the
-commit.
+[commit page](cockpit/evidence.md#the-commit-page) shows the pushes that
+contained the commit.
 
 Push records need CLI v4.3.0, [Gateway v2.3.0](gateway.md#authorize-submissions)
-and Ledger v1.22.0. The commit page shows them from Ledger v1.23.0 and
-Cockpit v1.14.0. A CLI older than v4.3.0 sends a commit link from `post-commit`
+and Ledger v1.22.0. The commit page shows them from Ledger v1.23.0. A CLI older than v4.3.0 sends a commit link from `post-commit`
 instead, which the gateway and ledger still accept, but it does not follow
 rewrites.
 

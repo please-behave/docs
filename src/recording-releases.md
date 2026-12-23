@@ -76,34 +76,22 @@ sets none.
 
 ## View releases in the cockpit
 
-The **Releases** tab shows one row per repository with a recorded release.
-Each row shows the newest version, when the ledger received it, its evidence
-status, and the count of completed Rule Sets when there are any. Repositories
-without evidence or with a `FAIL` or `ERROR` outcome appear first. Within
-each group, rows are ordered by repository name.
-
-Select the repository name to open its release history, with one row per
-release in ledger receipt order, newest first. Hover over the count in
-**Completed Rule Sets** or focus it with the keyboard to preview the linked
-chips. Select a chip to open the bound version of that Rule Set.
-
-Select a version to open the release detail page. It shows the version, the
-full commit, the ledger receipt time, and the sender with its authentication
-method.
+The [Releases tab](cockpit/evidence.md#releases) of **Evidence** shows the
+latest release of each repository with the outcome of the CI run of its commit,
+whether it was evidenced in full and where it is deployed. Select a release to
+open [its page](cockpit/evidence.md#the-release-page). The
+[repository page](cockpit/repositories.md#delivery) lists its newest releases.
 
 ### What the evidence of a release means
 
 Evidence for a release is reported evidence. The release fact claims nothing
 about verification. The ledger looks for the newest attestation with the
-`check` execution point for the same repository and commit, and the cockpit
-shows the reported outcome and the ledger's evaluation of Rule Set completeness.
-
-- The overall outcome, with a link to the attestation.
-- Each Rule Set bound at `check` as **Complete** or **Incomplete**. An
-  incomplete Rule Set lists its non-passing members, including any
-  [unverified passes](cockpit.md#understand-rule-set-completeness).
-- **No evidence** when no such attestation exists. A release is not wrong
-  because of that, but nothing was reported for its commit.
+`check` execution point for the same repository and commit, and judges which
+Rule Sets required on the day of the release were met for that commit. See
+[Releases](cockpit/evidence.md#releases) for the verdicts and
+[What verified means](cockpit/evidence.md#what-verified-means) for when a Rule
+Set is passed in full. A release is not wrong because nothing was reported for
+its commit.
 
 A later attestation for the commit or a matching registration can change the
 evidence on the next read. See

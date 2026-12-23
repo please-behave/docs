@@ -68,7 +68,7 @@ for the association that automatic hook reporting provides.
 
 Each result carries its duration in milliseconds as `duration_ms`. A gateway
 that supports it forwards the duration to the ledger; see
-[Publish rule durations](reports.md#publish-rule-durations).
+[Publish rule durations](cockpit/operate.md#publish-rule-durations).
 
 The gateway receives only the summary described in
 [Evidence and its limits](overview.md#evidence-and-its-limits); captured
@@ -149,7 +149,7 @@ failed check can be verified.
 The ledger retains unverified results and checks them again when read. A later
 matching registration can make an earlier result verified without republishing
 the report. See [Register rule and Rule Set versions](registering-rules.md).
-A `PASS` counts toward [Rule Set completeness](cockpit.md#understand-rule-set-completeness)
+A `PASS` counts toward [Rule Set completeness](cockpit/evidence.md#what-verified-means)
 only when verified. To resolve an unverified result, see
 [Why a result shows as unverified](versioning-rules.md#why-a-result-shows-as-unverified).
 
@@ -190,8 +190,8 @@ jobs:
           context: jdk-${{ matrix.jdk }}
 ```
 
-The cockpit lists the three attestations as three rows that differ in their
-[context](cockpit.md#read-the-context-of-a-run). Without a matrix, the same job
+The cockpit lists the three runs as three rows that differ in their
+[context](cockpit/evidence.md#runs). Without a matrix, the same job
 runs without `context`.
 
 The action attempts delivery after a run saves a report, including runs with
@@ -229,4 +229,4 @@ The summary links each rule name that has a publishable identity and version.
 A commit link appears when the Action successfully delivers the attestation.
 If the address is missing or invalid, the summary shows a note and omits the
 links. The step outcome stays the same. If you need to sign in, the cockpit
-[returns you to the linked page](cockpit.md#read-the-repository-dashboard).
+[returns you to the linked page](cockpit/operate.md#sign-in-and-sessions).

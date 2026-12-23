@@ -60,7 +60,7 @@ docker compose --profile collector up -d --wait
 docker compose --profile collector logs github-collector
 ```
 
-To see the collected repositories in the dashboard, configure
+To see the collected repositories in the cockpit, configure
 [GitHub sign-in](#optional-github-sign-in) for the cockpit separately.
 
 ## Report a Git-hook attestation
@@ -114,7 +114,7 @@ finishes the push. The repository override supplies the reported identity.
 ## Read the attestation
 
 The ledger answers a read only for repositories its viewer can see. See
-[Control who sees what](cockpit.md#control-who-sees-what). The example has no
+[Who sees what](cockpit/operate.md#who-sees-what). The example has no
 GitHub access to learn from, so give the synthetic viewer `12345` access to
 the example repository with a platform sync. Return to the `compose/`
 directory and run the requests from the PostgreSQL container, which shares
@@ -145,13 +145,13 @@ docker compose exec -T postgres wget -qO- --header 'X-Viewer-Id: 12345' \
 The cockpit starts with synthetic OAuth settings. For browser sign-in you
 need network access to GitHub, a GitHub OAuth app, and an HTTPS URL that
 serves the cockpit. Supply the settings described in
-[Configure GitHub sign-in](cockpit.md#configure-github-sign-in) for the
+[Configure GitHub sign-in](cockpit/operate.md#configure-github-sign-in) for the
 client ID, client secret, registered HTTPS callback URL, and cookie key.
 Set those variables in your shell and run `docker compose up -d cockpit` from
 `compose/` to apply them. Compose already sets the ledger URL. Open
 `/sign-in` at your HTTPS URL. You can sign in when the
 [collector](#optional-github-collector) has recorded your
-[access](cockpit.md#control-who-sees-what).
+[access](cockpit/operate.md#who-sees-what).
 
 ## Stop the stack
 

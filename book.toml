@@ -9,3 +9,6 @@ create-missing = false
 
 [output.html]
 site-url = "/docs/"
+
+[output.html.redirect]
+"/reports.html" = "cockpit.html"

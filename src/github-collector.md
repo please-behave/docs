@@ -5,8 +5,8 @@ and samples their default-branch heads. The ledger uses the inventory to show
 repositories that have never sent an attestation and the sampled heads to tell
 whether check evidence has arrived for the observed commit. Archived
 repositories stay in the inventory with their archive flag. The collector
-skips their heads, and the [dashboard](cockpit.md#read-the-repository-dashboard)
-hides them.
+skips their heads, and the [cockpit](cockpit.md) leaves them out of its states
+and counts.
 
 Run the [collector image](https://github.com/please-behave/github-collector/releases)
 with outbound access to `api.github.com` and access to the ledger on the internal
@@ -34,7 +34,7 @@ to the credential.
 
 The collector also reads the collaborators of every repository in scope and
 reports whether it is public. The cockpit derives
-[who sees what](cockpit.md#control-who-sees-what) from them.
+[who sees what](cockpit/operate.md#who-sees-what) from them.
 
 - For a personal account, create the token while signed in as that account and
   select the account as resource owner. The collector checks that the credential
@@ -54,7 +54,7 @@ of each active repository in scope for `.github/CODEOWNERS`, `CODEOWNERS`,
 and `docs/CODEOWNERS` in that order.
 It reads only GitHub object IDs and reports the first matching path to the
 ledger. The cockpit uses that path for the
-[CODEOWNERS link on the repository page](cockpit.md#browse-repositories).
+[CODEOWNERS link on the repository page](cockpit/repositories.md#the-repository-page).
 
 The same **Contents** (read) permission used for reading refs and commits
 covers these lookups.
@@ -87,6 +87,6 @@ Reading them needs the organization permission **Custom properties** (read)
 for fine-grained tokens and GitHub Apps. A classic token needs membership in
 the organization. Without the permission the properties stay unknown, attribute
 classes select nothing, and the organization's
-[Policies page](cockpit.md#follow-policy-compliance) flags those classes. The
+[Policies page](cockpit/policies.md) flags those classes. The
 rest of the scope still syncs. The collector rereads the properties at the
 [access interval](#configure-the-collector).

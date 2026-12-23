@@ -19,11 +19,11 @@ the purpose and principles behind this approach.
 3. The [ledger](ledger.md) stores the attestation in PostgreSQL and serves it
    through its read API.
 4. The [cockpit](cockpit.md) reads from the ledger. After signing in, you can see
-   [reported runs and their rule results](cockpit.md#view-the-reported-evidence).
+   [reported runs and their rule results](cockpit/evidence.md).
 
 The [GitHub collector](github-collector.md) independently sends the ledger a
 repository inventory and observations of default-branch heads. This lets the
-[dashboard](cockpit.md#read-the-repository-dashboard) show repositories that
+[cockpit](cockpit/overview.md) show repositories that
 have never reported check evidence.
 
 ## Evidence and its limits
