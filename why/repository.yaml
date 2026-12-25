@@ -8,14 +8,6 @@ linked:
     source: github:please-behave/cli
   - alias: action
     source: github:please-behave/action
-  - alias: gateway
-    source: github:please-behave/gateway
-  - alias: ledger
-    source: github:please-behave/ledger
-  - alias: cockpit
-    source: github:please-behave/cockpit
-  - alias: github-collector
-    source: github:please-behave/github-collector
   - alias: platform
     source: github:please-behave/platform
 docs:

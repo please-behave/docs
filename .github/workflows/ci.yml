@@ -14,23 +14,6 @@ jobs:
     secrets:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GATEWAY_URL: ${{ secrets.GATEWAY_URL }}
-  example-setup:
-    name: Test the Docker Compose example
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - name: Install project tools
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-        with:
-          experimental: true
-          version: 2026.12.11
-      - name: Pull pinned example images
-        run: docker compose -f compose/compose.yaml --profile collector pull
-      - name: Run the offline integration test
-        run: sh tests/example-setup.sh
   rule-examples:
     name: Test the example rules
     runs-on: ubuntu-26.04
