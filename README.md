@@ -21,4 +21,6 @@ Run `mise install` to install the pinned tools, then `mise run build` to render 
 
 Book sources live in `src/`. Edit `src/SUMMARY.md` to change the navigation.
 
+`mise run setup` fetches the schemas of the CLI version pinned in `mise.toml`. `tests/reference.py` compares the pages *Files* and *Command line* with them and with the CLI, so a CLI update fails until the pages follow.
+
 GitHub Actions builds the book on pull requests and publishes it to GitHub Pages on pushes to `main`.

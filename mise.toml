@@ -27,8 +27,8 @@ run = [
 ]
 
 [tasks.setup]
-description = "Fetch dependencies for CI and offline Git hooks (the repository has none yet)"
-run = "true"
+description = "Fetch the schemas of the pinned CLI for CI and offline Git hooks"
+run = "python3 tools/cli-schemas/fetch.py"
 
 [tasks.build]
 description = "Build the documentation and check internal links"

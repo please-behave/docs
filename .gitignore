@@ -4,6 +4,9 @@
 # Generated mdBook site
 /book/
 
+# Schemas of the pinned CLI, fetched by mise run setup
+/vendor/cli-schemas/
+
 # Local generated Git hook wrappers
 /custom-hooks/
 

@@ -36,9 +36,9 @@ Only `kind`, `format` and `project` are required in `.please/config.toml`.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `project` | required | Name shown in plans and reports |
-| `default_adapter` | none | Adapter for reviews that name none |
+| `default_adapter` | none | Adapter for reviews that name none, at most 80 characters |
 | `max_display_files` | `5` | Changed files that `please status` lists, 1 to 5 |
-| `execution.max_parallel` | `4` | Checks that run at the same time |
+| `execution.max_parallel` | `4` | Checks that run at the same time, at least 1 |
 | `execution.fail_fast_terminate_running_instances` | `false` | With `--fail-fast`, also stops checks that are running. They end as `CANCELLED`. |
 | `execution.fail_fast_termination_grace_seconds` | `5` | Time such a check has to end by itself, 1 to 3600 |
 | `execution_points.custom` | `[]` | Names of your own checkpoints: lowercase letters, digits, `-` and `_`, at most 80 characters |
@@ -54,7 +54,7 @@ The table `[publish]` must exist, even if it is empty, before anything can be se
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `publish.run_at` | `[]` | Git hooks that send their result: `pre-commit`, `commit-msg`, `pre-push` |
-| `publish.repository` | from `origin` | Name of the repository, such as `github.com/example-org/shop` |
+| `publish.repository` | from `origin` | Name of the repository, such as `github.com/example-org/shop`, at most 2048 characters |
 
 ### Targets
 
@@ -96,14 +96,22 @@ A custom checkpoint of the set that you do not translate must exist in your
 `execution_points.custom`. You may import the same set twice with other values. Both
 then run.
 
-Each `[[adapter_imports]]` takes over one adapter. It has the fields `id`, `git`,
-`path` and `ref`, all required. `path` is the directory with its `adapter.toml`.
-
 Downloaded repositories are kept in `~/Library/Caches/please` on macOS and
 `~/.cache/please` on Linux, or below `XDG_CACHE_HOME`. If one is damaged, delete it and
 run `please sync`. Trust is stored in `please/trust.toml` below `~/.config` or
 `XDG_CONFIG_HOME`. It applies to one address: the HTTPS and the SSH address of a
 repository need it separately. A download ends after 60 seconds.
+
+### Adapter imports
+
+Each `[[adapter_imports]]` takes over one adapter.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `id` | required | Name by which reviews select the adapter |
+| `git` | required | As for a Rule Set |
+| `path` | required | Directory with its `adapter.toml` |
+| `ref` | required | As for a Rule Set |
 
 ## Fields of every rule
 
@@ -112,11 +120,11 @@ repository need it separately. A download ends after 60 seconds.
 | `id` | required | Up to 80 letters, digits, `-` and `_`. Unique in the repository, not starting with `please-`. |
 | `description` | required | What the rule expects |
 | `name` | the `id` | Name for display, at most 80 characters |
-| `version` | none | `A.B` or `A.B.C`, required to register |
+| `version` | none | `A.B` or `A.B.C`, at most 64 characters, required to register |
 | `run_at` | `[]` | Checkpoints. Ignored if a Rule Set names the rule. |
 | `enabled` | `true` | `false` keeps the rule from running |
-| `parameters` | none | [Inputs](#parameters) of the rule |
-| `shared_paths` | `[]` | [Files outside its directory](#shared-files) that it uses |
+| `parameters` | `{}` | [Inputs](#parameters) of the rule |
+| `shared_paths` | `[]` | [Files outside its directory](#shared-files) that it uses, at most 64 entries with 256 characters each |
 
 A rule has either a table `[check]` or a table `[review]`. A rule keeps its identity
 as long as its repository, directory and `id` stay the same. Moved or renamed, it is a
@@ -129,7 +137,7 @@ new rule without a history.
 | `check.command` | required | The command with its arguments |
 | `check.timeout_seconds` | `30` | 1 to 3600. After that the check ends as `ERROR`. |
 | `check.resource` | none | Checks with the same word never run at the same time |
-| `check.trigger.changed_files` | none | [Patterns](#triggers). At a Git hook the check runs only if a changed file matches. |
+| `check.trigger.changed_files` | required in a trigger | [Patterns](#triggers). At a Git hook the check runs only if a changed file matches. |
 | `depends_on` | none | A list at the top level with the `id` of each check that must pass first |
 
 ### The command
@@ -165,18 +173,19 @@ Reviews cannot take part in dependencies.
 | `blocking` | `true` | At the top level. `false` makes the review advisory. |
 | `review.prompt` | required | A Markdown file in the directory of the review |
 | `review.adapter` | `default_adapter` | Name of the adapter |
-| `review.trigger.changed_files` | none | [Patterns](#triggers) that start the review and limit what it sees |
+| `review.trigger.changed_files` | required in a trigger | [Patterns](#triggers) that start the review and limit what it sees |
 | `review.include_content` | `true` | Sends the content of the changed files, at most 256 KiB |
 | `review.include_change_set` | `false` | Sends the difference, at most 32 KiB |
-| `review.context` | `[]` | Up to 32 more documents |
+| `review.context` | `[]` | Up to 32 more documents, each a table with the next two fields |
+| `review.context.path` | required | A Markdown file of the repository |
+| `review.context.headings` | `[]` | Only these sections of it |
 | `review.parameters` | `{}` | Settings that replace those of the adapter |
 
 A review with more content than allowed ends as `ERROR` before anything is sent.
 `blocking = false` does not cover mistakes in the configuration. They always stop the
 run.
 
-Each document of the context is a table. `headings` limits it to these sections. All
-of them together may have 64 KiB:
+All documents of the context together may have 64 KiB:
 
 ```toml
 [[review.context]]
@@ -235,7 +244,7 @@ files or directories in `shared_paths`. The
 shared_paths = ["tools/lint", "config/shellcheckrc"]
 ```
 
-At most 64 entries. Each must be tracked by Git and lie outside `.please/` and outside
+Each entry must be tracked by Git and lie outside `.please/` and outside
 Rule Sets. If a shared file changes, every rule that lists it needs a new version.
 
 ## Rule Sets
@@ -276,7 +285,7 @@ and the cockpit shows them.
 | `placement` | Required. Why the rule is shared or local. |
 | `success_criteria`, `limitations`, `references` | Lists of texts |
 | `exceptions` | A list with `description` and `rationale` |
-| `out_of_scope` | A list with `description` and optionally `owner`, the rule in charge |
+| `out_of_scope` | A list with `description` and optionally `owner`, the ID of the rule in charge, at most 80 characters |
 | `blocking_rationale` | Why a failure blocks |
 | `parameters` | A text for each parameter |
 
@@ -285,7 +294,7 @@ and the cockpit shows them.
 | `purpose` | Required. What the set achieves. |
 | `audience` | Required. Whom it is for. |
 | `commonality` | Required. What its rules have in common. |
-| `rules` | Required. Every rule with `rule`, its ID, and `role`. |
+| `rules` | Required. Every rule with `rule`, its ID of at most 80 characters, and `role`. |
 | `admission` | Required. A list: when a new rule belongs here. |
 | `execution_points` | Required. Why the rules run where they do. |
 | `excluded` | A list with `description`, `rationale` and optionally `ruleset` |
@@ -313,17 +322,23 @@ The name of the directory is the name of the adapter. In an adapter taken over w
 
 | Field of `policy.toml` | Meaning |
 | --- | --- |
-| `classes.<id>` | Required. A group of repositories with `type`, and `name` and `values` or `repositories`, depending on the [type](guides/make-rules-mandatory.md#choose-the-repositories). |
-| `assignments` | Required, may be empty. A list with `rule_set`, `classes` and `stages`. |
-| `assignments.rule_set` | `source`, the repository such as `github.com/example-org/standards`, `path`, the directory of the set, and `id` |
-| `assignments.stages` | A list with `date` and `minimum_version`. Each date once, and the version never decreases. |
-| `waivers` | A list with `repository`, `rule_set`, `reason`, at most 1024 characters, and `expires`. One for each repository and set. |
+| `version` | Accepted without effect, at most 64 characters. A policy needs none. |
+| `classes` | Required. A group of repositories with `type`, and `name` and `values` or `repositories`, depending on the [type](guides/make-rules-mandatory.md#choose-the-repositories). The name of a repository has at most 256 characters. |
+| `assignments` | Required, may be empty. A list with `rule_set`, `classes`, whose names have at most 128 characters, and `stages`. |
+| `assignments.rule_set` | Required. `source`, the repository such as `github.com/example-org/standards`, and `path`, the directory of the set, at most 256 characters each, and `id`, at most 128 |
+| `assignments.stages` | Required. A list with `date` and `minimum_version`, at most 64 characters. Each date once, and the version never decreases. |
+| `waivers` | A list with `repository`, at most 256 characters, `rule_set`, `reason`, at most 1024 characters, and `expires`. One for each repository and set. |
 
-`assignment.toml` has one `rule_set` at the top level, and `assignments` and `waivers`
-without it. Two files of a policy cannot name the same Rule Set.
+An `assignment.toml` takes the requirements of one Rule Set out of `policy.toml`. Its
+values have the same form and limits:
 
-A policy needs no version. A `version` in it is accepted and has no effect. By default a
-policy may have 100 classes, 100 assignments, 256 stages and 256 waivers, and each
+| Field of `assignment.toml` | Meaning |
+| --- | --- |
+| `rule_set` | Required. The Rule Set of the file. Two files of a policy cannot name the same one. |
+| `assignments` | Required, not empty. A list with `classes` and `stages`. |
+| `waivers` | A list with `repository`, `reason` and `expires`. |
+
+By default a policy may have 100 classes, 100 assignments, 256 stages and 256 waivers, and each
 class can list 256 repositories. Your operator can change these limits.
 
 ## Run context

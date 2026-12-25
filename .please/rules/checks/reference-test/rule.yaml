@@ -1,0 +1,24 @@
+purpose: >-
+  Keep the pages Files and Command line in agreement with the CLI.
+problem: >-
+  A reference that names a wrong field, default or option misleads readers, and
+  nobody notices when a new CLI release changes one.
+value: >-
+  A CLI update that changes a file format or an option fails until the page follows.
+conditions:
+  - statement: >-
+      Every field of the published schemas is on the page Files and the other way round,
+      with the same required marks, defaults and limits.
+    rationale: The schemas are the published definition of the files.
+  - statement: >-
+      Rule Set and adapter files are compared with what the CLI accepts and rejects.
+    rationale: The CLI publishes no schema for them.
+  - statement: Every command and option that the CLI lists in its help is on the page Command line and the other way round.
+    rationale: The help is what the released program accepts.
+success_criteria:
+  - A field, limit or option that differs is named with its page.
+limitations:
+  - Defaults of adapter files, exit codes and most environment variables are not compared, because the CLI does not state them.
+  - Requires the schemas that mise run setup fetches.
+placement: >-
+  Local, because the pages exist only in this repository.

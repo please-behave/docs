@@ -1,0 +1,21 @@
+kind = "please-behave/rule"
+format = 2
+id = "reference-test"
+version = "1.0"
+name = "Reference test"
+description = "The reference pages name the fields, limits, commands and options of the pinned CLI"
+run_at = ["pre-push"]
+
+[check]
+command = "python3 tests/reference.py"
+timeout_seconds = 120
+
+[check.trigger]
+changed_files = [
+  "src/configuration.md",
+  "src/cli.md",
+  "tests/reference.py",
+  "tools/cli-schemas/**",
+  "mise.toml",
+  ".please/rules/checks/reference-test/**",
+]

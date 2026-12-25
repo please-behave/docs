@@ -10,5 +10,10 @@ ignore = [
   "CPY001",  # The license lives in LICENSE, not in file headers.
   # Scripts: standalone programs that print their result and call trusted tools.
   "INP001",  # The adapter example is a standalone script, not an importable package.
-  "T201",    # The adapter example reports on stderr by design.
+  "T201",    # The scripts report on stdout or stderr by design.
+  "EM101",   # The messages are single-use and read best where the error is raised.
+  "EM102",   # The messages are single-use and read best where the error is raised.
+  "TRY003",  # The messages are single-use and read best where the error is raised.
+  "S603",    # The reference test calls the pinned CLI and Git with arguments of its own.
+  "S607",    # The tools resolve through the PATH that mise provides.
 ]

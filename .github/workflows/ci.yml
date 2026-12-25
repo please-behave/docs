@@ -15,7 +15,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GATEWAY_URL: ${{ secrets.GATEWAY_URL }}
   rule-examples:
-    name: Test the example rules
+    name: Test the examples and the reference
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -29,3 +29,7 @@ jobs:
           version: 2026.12.11
       - name: Run the offline example test
         run: sh tests/rule-examples.sh
+      - name: Fetch the schemas of the pinned CLI
+        run: mise run setup
+      - name: Compare the reference pages with the CLI
+        run: python3 tests/reference.py
