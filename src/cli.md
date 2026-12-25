@@ -154,7 +154,7 @@ The message ends with a reason and, if the server answered, with an ID:
 | anything else | A problem inside the server. Give the ID to your operator. |
 
 A message without a reason describes a problem on your side, before anything was
-sent, such as a missing `[publish]` table or `id-token: write`.
+sent, such as a missing `id-token: write`.
 
 ## The GitHub Action
 

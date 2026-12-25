@@ -31,7 +31,10 @@ followed. `please sync` checks all files.
 
 ## Project settings
 
-Only `kind`, `format` and `project` are required in `.please/config.toml`.
+Only `kind`, `format` and `project` are required in `.please/config.toml`. An older
+file may contain `imports = []`, `targets = []`, `adapter_imports = []` or an
+`[execution_points]` table with an empty list. Delete these before you add entries of
+the same name, or the file is rejected with `duplicate key`.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -48,8 +51,6 @@ Only `kind`, `format` and `project` are required in `.please/config.toml`.
 | `review.max_scope_files` | `200` | Files that one review may cover, 1 to 2000. A review above it ends as `ERROR`. |
 
 ### Publish
-
-The table `[publish]` must exist, even if it is empty, before anything can be sent.
 
 | Field | Default | Meaning |
 | --- | --- | --- |

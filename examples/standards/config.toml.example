@@ -1,5 +1,3 @@
 kind = "please-behave/project"
 format = 2
 project = "Standards"
-
-[publish]

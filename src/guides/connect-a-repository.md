@@ -17,17 +17,6 @@ for three things:
 Operators find the settings behind these questions in
 [Admit senders](https://github.com/please-behave/platform/blob/main/docs/admit-senders.md).
 
-## Tell Please Behave that it may send
-
-Add an empty table at the end of `.please/config.toml`:
-
-```toml
-[publish]
-```
-
-It is required for everything that sends to the server. The name of the
-repository is taken from the Git remote `origin`.
-
 ## Run the rules in CI
 
 1. In GitHub, open *Settings*, *Secrets and variables*, *Actions* and create the
@@ -36,7 +25,7 @@ repository is taken from the Git remote `origin`.
 2. Make sure at least one rule runs in CI. It has `check` in its `run_at`.
 3. Save the file below as `.github/workflows/ci.yml`. Add the steps that install
    what your rules call, before the last step.
-4. Commit both files and push to the main branch.
+4. Commit the file and push to the main branch.
 
 ```yaml
 {{#include ../../examples/workflows/ci.yml}}
@@ -85,7 +74,7 @@ This is optional. It lets the cockpit show whether rules run
 [before a push](../cockpit/repositories.md#local-checks). Local results never
 count for a requirement.
 
-1. Name the Git hooks that send, in the table `[publish]` that you added above:
+1. Name the Git hooks that send, at the end of `.please/config.toml`:
 
    ```toml
    [publish]

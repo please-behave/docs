@@ -24,7 +24,7 @@ The rules are outside `.please/`, so they are offered to others and do not run i
 [examples](https://github.com/please-behave/docs/tree/main/examples/standards).
 Remove the ending `.example` from the files you copy.
 
-`.please/config.toml` allows the repository to register its versions:
+`.please/config.toml` needs only the name of the project:
 
 ```toml
 {{#include ../../examples/standards/config.toml.example}}
@@ -68,8 +68,7 @@ And this is the one for the set:
 ## Try it before you publish
 
 Commit the files in `standards`. In a second repository beside it, import the set
-by its relative path. If its `.please/config.toml` has a line `imports = []`, delete
-that line first:
+by its relative path, in `.please/config.toml`:
 
 ```toml
 [[imports]]
@@ -134,7 +133,7 @@ path = "sets/baseline"
 ref = "v1.0.0"
 ```
 
-If the file has a line `imports = []`, delete it. Then:
+Then:
 
 ```sh
 please trust https://github.com/example-org/standards.git

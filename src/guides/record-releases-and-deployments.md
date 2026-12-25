@@ -4,8 +4,7 @@ Tell the server which commit a version was built from and what runs where. The
 cockpit then shows for each release and deployment whether the requirements of that
 day were met. Recording is only a report. It publishes nothing and stops nothing.
 
-The repository must be [connected](connect-a-repository.md), including the table
-`[publish]` in its configuration.
+The repository must be [connected](connect-a-repository.md).
 
 ## Record a release
 
@@ -39,7 +38,6 @@ changes nothing, and with another commit it is refused.
    description = "The shop as customers see it"
    ```
 
-   If the file has a line `targets = []`, delete it.
 2. **Register them** with the
    [workflow that registers versions](share-rules.md#register-the-versions).
 3. **Report each deployment** in the workflow that carries it out:
@@ -75,15 +73,12 @@ A failure leaves a warning in the summary of the job, and the job passes. Add
 The verdict in the cockpit stops nothing. If a rule must hold before a release is
 published, run it in the release workflow:
 
-1. Declare a checkpoint in `.please/config.toml`. If the file already has the
-   table `[execution_points]`, change it there:
+1. Declare a checkpoint in `.please/config.toml`:
 
    ```toml
    [execution_points]
    custom = ["release"]
    ```
-
-   If the file already has this table, change `custom` there.
 
 2. Add `release` to the `run_at` of the rules that must hold.
 3. Run them before the step that publishes:

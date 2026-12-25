@@ -42,6 +42,8 @@ create_repository standards
 copy_example standards .
 mkdir .please
 mv config.toml .please/config.toml
+# CLI 4.6.1 and older register only with this table. Remove the line when mise.toml pins a later release.
+printf '\n[publish]\n' >>.please/config.toml
 commit_all
 please register --dry-run >"$log" 2>&1 || fail "The shared rules do not validate"
 
