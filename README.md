@@ -4,8 +4,6 @@
 
 This repository contains the user documentation for Please Behave. Read the [published documentation](https://please-behave.github.io/docs/).
 
-> Please Behave is in early development and not ready for production use.
-
 The book covers the CLI, gateway, ledger, GitHub collector, and cockpit. The
 [Docker Compose walkthrough](https://please-behave.github.io/docs/example-setup.html)
 uses the stack in [`compose/`](compose/) to report and read back a Git-hook attestation.
