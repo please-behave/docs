@@ -1,0 +1,15 @@
+kind = "please-behave/policy-assignment"
+format = 2
+rule_set = { source = "github.com/example-org/standards", path = "sets/security", id = "security" }
+
+[[assignments]]
+classes = ["pilots"]
+stages = [
+  { date = "2027-04-01", minimum_version = "1.0" },
+]
+
+[[assignments]]
+classes = ["production"]
+stages = [
+  { date = "2027-07-01", minimum_version = "1.0" },
+]

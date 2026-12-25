@@ -1,58 +1,84 @@
-# Please Behave
+# What Please Behave is
 
-Please Behave runs the development rules that you keep in your repository, on
-your machine and in CI. A rule is a command that must succeed, or a question
-that an AI reviewer answers about your change. A web interface, the *cockpit*,
-shows for every repository whether the reported rules passed.
+Please Behave runs the rules your organization has for its repositories and
+shows whether each repository follows them. A rule is a command that must
+succeed, or a question that an AI model answers about a change. Rules are files
+in Git. They run on a developer's machine and in CI, in the same way for people
+and for coding agents.
 
-## One rule, from file to cockpit
+A web interface, the *cockpit*, collects the results. It answers which
+repositories are in order, what is missing in the others, what becomes mandatory
+soon and what applied on a past day.
 
-A rule that requires a README with some text, in
-`.please/rules/checks/readme/rule.toml`:
+## What you get
 
-```toml
-kind = "please-behave/rule"
-format = 2
-id = "repository-readme"
-name = "README present"
-description = "Require a nonempty README"
-run_at = ["pre-push", "check"]
+- **Developers** learn before a push what CI would reject, with one command and
+  the same rules.
+- **Those who set the rules** decide which rules are mandatory, for which
+  repositories and from when, and see who is ready before the date.
+- **Those who have to show it** can look up a release, a past day or a whole
+  period, and see what was recorded and how far it can be trusted.
 
-[check]
-command = "test -s README.md"
-```
+{{#include result-path.svg}}
 
-`run_at` says when the rule runs: before a Git push (`pre-push`) and in CI
-(`check`). Without a README, `please run` answers in your terminal:
+A repository can start with the command line alone. The cockpit, mandatory rules
+and everything that looks across repositories need a server that your
+organization runs.
 
-```text
-[1/1] FAIL    · README present — Require a nonempty README · 0.0 s
-  Check reported a violation; inspect captured output with please status --details
+## What it does not do
 
-FAIL · 1 rules · 1 failed · 0.6 s · report 1
-```
+- **It blocks nothing from outside.** A commit, push or CI job stops only when a
+  rule of the repository itself fails. The cockpit and the policies of an
+  organization inform people. They stop no release and no deployment.
+- **It does not repair code**, and it is no CI system: CI starts it.
+- **It does not prove that software is good.** In order means that the required
+  rules passed. An AI review can be wrong.
+- **It does not know your teams, approvals, test reports or coverage.**
+- **It sends no notifications**, neither by mail nor by chat. You look, or you
+  let CI tell you.
+- **It does not run in a sandbox.** Rules are programs that run with the rights
+  of the person or CI job that starts them.
 
-When CI runs the rules and sends the result, the cockpit shows the repository as
-**To fix** with the reason *The latest CI run failed*. Once a CI run passes, and
-nothing else that is required is open, it is **In order**.
+## What it depends on
 
-## I want to…
+The cockpit depends on **GitHub**: its list of repositories, the sign-in and the
+rights of each person come from there, and only GitHub Actions can send results
+that count for a requirement.
 
-| I want to… | Start here |
+| Works without GitHub and without a server | Needs GitHub and a server |
 | --- | --- |
-| make my repository pass, or understand why it does not | [Developer or team lead](find-your-way/developer.md) |
-| decide which rules are mandatory, for whom and from when | [Governance owner](find-your-way/governance-owner.md) |
+| Checks, AI reviews, Git hooks, local reports | The cockpit |
+| Sharing rules through any Git host | Mandatory rules for an organization |
+| | Results of CI, releases and deployments |
+
+The command line runs on macOS and Linux, on Apple or Intel and on x64 or ARM64
+processors. There is no Windows build. The downloads come with checksums but are
+not signed or notarized.
+
+## Choose your way in
+
+| You want to | Start here |
+| --- | --- |
+| try it on your own machine | [Get started](getting-started.md) |
+| decide what is mandatory, for whom and from when | [Governance owner](find-your-way/governance-owner.md) |
+| get a repository in order and keep it there | [Developer](find-your-way/developer.md) |
+| watch several repositories and prepare for dates | [Team lead](find-your-way/team-lead.md) |
 | write rules and share them | [Rule author](find-your-way/rule-author.md) |
-| check what was verified in the past | [Auditor](find-your-way/auditor.md) |
-| decide whether a version may ship | [Release approver](find-your-way/release-approver.md) |
-| install and run the server components | [Operator](find-your-way/operator.md) |
+| show what applied and what happened | [Auditor](find-your-way/auditor.md) |
+| judge whether a version meets what is required | [Release approver](find-your-way/release-approver.md) |
+| run the server | [Platform repository](https://github.com/please-behave/platform) |
 
-## Get started
+This book describes the newest state of the platform. Where something changed
+between two states, a note in that section says so, for example "From platform-2".
 
-[Get started](getting-started.md) takes you to a first run in your own
-repository. You need no server for it. [How it works](how-it-works.md) shows how
-results reach the cockpit, and the [frequent questions](faq.md) answer what
-people ask most.
+## License and commercial use
 
-The [central Why](https://github.com/please-behave/why/tree/main/why) explains
-the purpose and principles behind Please Behave.
+Please Behave is source-available under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/).
+
+**Free to use** for any noncommercial purpose. This includes personal projects, study and research without an intended commercial application, and use by charitable organizations, educational institutions, public research organizations, public safety and health organizations, environmental protection organizations and government institutions, however they are funded.
+
+**Not covered** is use for commercial purposes. We understand this to include internal use in a for-profit company, even if Please Behave is never sold or shown to customers.
+
+**Want to use it commercially?** That is possible under a separate agreement. Please [get in touch](https://github.com/please-behave/docs/issues/new) before you start.
+
+This is a summary. Only the license text is binding.

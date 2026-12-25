@@ -1,0 +1,14 @@
+kind = "please-behave/rule"
+format = 2
+id = "error-messages"
+name = "Error messages help the user"
+description = "Error messages say what happened and what to do next"
+blocking = false
+run_at = ["pre-push"]
+
+[review]
+adapter = "dummy"
+prompt = "prompt.md"
+
+[review.trigger]
+changed_files = ["src/**"]

@@ -4,7 +4,7 @@ set -eu
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 cp book.toml "$fixture/"
-cp -R src "$fixture/"
+cp -R examples src "$fixture/"
 
 missing_page=broken-link-test-missing-page
 missing_anchor=broken-link-test-missing-anchor

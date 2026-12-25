@@ -1,0 +1,9 @@
+kind = "please-behave/rule"
+format = 2
+id = "repository-changelog"
+name = "Changelog has an entry"
+version = "1.0.0"
+description = "CHANGELOG.md names at least one version"
+
+[check]
+command = "sh @rule/index.sh"

@@ -1,61 +1,60 @@
 # Rules
 
-**Which Rule Sets and rules exist, who uses them and how do they fare?**
-
-Everyone who is signed in sees all registered rules. Numbers about repositories
-only count the ones you can see.
+This area answers which rules and Rule Sets exist, who uses them and how they
+fare. Everybody who can sign in sees all registered rules. Numbers of
+repositories include only those you can see.
 
 ## The list
 
-A sentence says how many rules and Rule Sets are registered, and how many rules
-failed, never failed or could not run in the period.
+For each **Rule Set** you see who requires it, how many repositories use and meet
+it, and which of its rules blocks the most of them.
 
-- **Rule Sets:** which policies require each, how many repositories use it, how
-  many meet it and which member rule blocks the most.
-- **Rules:** kind, owner, Rule Sets, runs, failures, rate and local reruns.
+For each **rule** you see how often it ran and failed in the period. Presets
+answer the usual questions: which rules **fail most**, **never fail**, **could not
+run**, cause the **most local reruns**, are **unverified** or are **not
+registered**. A rule that never fails is either well established or checks
+nothing.
 
-A rule is either a **check**, which runs a command and is deterministic, or a
-**review**, in which an AI model judges. Presets answer common questions, such
-as **Fail most**, **Never fail**, **Could not run**, **Cause most local
-reruns**, **Unverified** and **Not registered**. Rules that a repository defines
-for itself and that belong to no Rule Set appear on
-[its page](repositories.md#checks) instead.
+Rules that a repository keeps for itself are on
+[its page](repositories.md#checks).
 
-**Failed** means the code did not satisfy the rule. **Could not run** means a
-problem prevented a verdict; it is not a violation.
+## Failed or could not run
 
-## A Rule Set page
+**Failed** means the rule reached a verdict and the code does not satisfy it.
+**Could not run** means that something prevented a verdict, for example a missing
+tool, a time limit or an AI model that did not answer. The code may be fine. In
+CI both stop the job.
 
-**Is it required, who uses which version, and who lags behind?** The page says
-since when which version is required and how many repositories meet it, then:
+## A Rule Set
 
-- **Adoption by version:** repositories per version, how many pass it in full
-  and which rule blocks them.
-- **Who lags:** repositories with a version too old or that have not adopted it,
-  at most ten listed. No date is shown for how long.
-- **Required by:** the policies, classes and dates.
-- **Rules in this version:** the members, their failures and how many
-  repositories each holds back now.
-- **Repositories:** every user, its version and whether it passed in full.
-- **Met over time** and **Versions in use:** the development over the period.
+The page answers:
 
-It also shows why the Rule Set exists, and its other versions.
+- **Is it required?** Which policies require which version, since when, and of
+  how many repositories.
+- **Who does not meet it?** Each repository with the reason and, where it is
+  known, since when. The date is known only if this is the only Rule Set the
+  repository misses.
+- **Who will not be ready?** For each coming date, the repositories grouped by
+  what holds them back.
+- **Who uses it?** Each repository with its version, and how the versions spread
+  over time.
+- **What changed between two versions?** Rules that were added, removed or
+  changed since a version you choose.
+- **Why does it exist?** The reasons its authors wrote down.
 
-## A rule page
+## A rule
 
-**What does this rule do to the repositories that run it?** CI logs link
-here. The page shows, in this order:
+Links from CI lead here. The page answers:
 
-1. What the rule is: kind, repository, path, version, commit and digest.
-2. A sentence on the period: how often it ran and failed, and how many failures
-   were caught before the push.
-3. **Effectiveness:** the numbers per checkpoint and per day.
-4. **Where it fails:** the repositories, with links to the failing runs.
-5. **Why this rule exists:** the reasons its authors registered, if any.
-6. **Definition:** which Rule Sets use it, the owner, the review prompt and the
-   registered files.
+- **What does it ask for, and why?** The description, the reasons of its authors,
+  the prompt of a review, and the files on GitHub.
+- **How do I run it myself?** **Run it locally** names the command, where one
+  command is enough.
+- **Is it worth it?** How often it failed, and how many failures were found
+  before the push.
+- **Who runs it?** The repositories, with the version each uses and whether their
+  results are verified.
+- **Where does it fail?** The repositories, with links to the runs.
 
-The output of a rule is not held; read it in the
-[CI log or terminal](evidence.md#the-run-page). To fix a failing rule, see
-[Running rules](../running-rules.md). To add or change one, see
-[Register rule and Rule Set versions](../registering-rules.md).
+To complain about a rule, use **Report a problem**. It opens the issues of the
+repository that owns the rule.

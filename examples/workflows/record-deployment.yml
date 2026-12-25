@@ -1,0 +1,29 @@
+name: Deploy
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the shop to deploy
+        required: true
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: ./deploy.sh "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+      - uses: please-behave/action@198a4a6597c532d973f0760c1de22bb0c50c8a3f # v2.5.0
+        with:
+          version: v4.6.1
+          run: 'false'
+          gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
+          deployment-target: production
+          deployment-repository: github.com/example-org/shop
+          deployment-version: ${{ inputs.version }}

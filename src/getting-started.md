@@ -1,67 +1,104 @@
 # Get started
 
-This page takes you from an empty Git repository to a first saved report. You
-need Git and the [Please Behave CLI](https://github.com/please-behave/cli/releases)
-3.1.0 or later on your `PATH`. A repository without a commit, as created by
-`git init`, is enough.
+In about ten minutes you see a rule pass and fail in a repository of your own.
+You need Git and a terminal on macOS or Linux, and no server.
 
-## First run
+## Install the command line
 
-From the root of the repository, run:
+1. Download the archive for your system and the file `SHA256SUMS` from the
+   [releases](https://github.com/please-behave/cli/releases). `darwin` stands for
+   macOS, `aarch64` for Apple silicon and ARM64.
+2. Compare the checksum of the archive with its line in `SHA256SUMS`. Use
+   `shasum -a 256 <archive>` on macOS and `sha256sum <archive>` on Linux.
+3. Extract the archive and move the file `please` to a directory on your `PATH`.
+
+```sh
+please --version
+```
+
+The program needs nothing else but the tools that your rules call. macOS may
+refuse a download that is not notarized. If you trust it after comparing the
+checksum, allow it in the system settings under *Privacy & Security*.
+
+## Run the first rules
+
+Change to the root of a Git repository. An empty one, made with `git init`, is
+enough.
 
 ```sh
 please init
-please sync --yes
+please sync
 please run
-please status
 ```
 
-- `please init` creates the [format 2 layout](configuration.md#files-and-validation)
-  under `.please/` with one
-  enabled check that passes, one disabled check that fails on purpose and one
-  disabled review. It stops with exit code 2 and writes nothing if `.please/`
-  already exists. It stages and commits nothing.
-- `please sync` validates every file in `.please/`, including disabled Rules,
-  and installs the Git hooks that your Rules require. The starter check runs at
-  `pre-push`, so `sync` plans a `pre-push` hook. Without `--yes`, it shows the
-  planned changes and asks for confirmation in a terminal. It runs no Rule.
-- `please run` runs the enabled checks of the `pre-push` execution point and
-  saves a numbered report in `.please/reports/`. The starter check passes
-  without any adapter.
-- `please status` reads the newest saved report without running anything and
-  tells you whether it is still `CURRENT` for your working tree. Add `--details`
-  for full findings and captured output.
+- `please init` creates the directory `.please/` with a check that passes, a
+  check that fails on purpose and an AI review. The last two are switched off.
+- `please sync` reads all files in `.please/`, reports mistakes and installs the
+  Git hooks your rules need. Here it asks whether it may create a `pre-push`
+  hook. Answer yes, or pass `--yes`.
+- `please run` runs the rules that belong to a push and saves a report:
 
-## See a failure
+```text
+[1/1] PASS    · always-ok — Example deterministic pass · 0.1 s
+Progress: 1/1 completed · 0 running
+PASS · 1 rules · 0.8 s · report 1
+```
 
-Enable the failing check by setting `enabled = true` in
-`.please/rules/checks/deliberately-failing/rule.toml`, then run it again.
+## Write a rule of your own
+
+This rule asks for a README. Save it as
+`.please/rules/checks/readme/rule.toml`:
+
+```toml
+kind = "please-behave/rule"
+format = 2
+id = "repository-readme"
+name = "README present"
+description = "The repository has a README with content"
+run_at = ["pre-push", "check"]
+
+[check]
+command = "test -s README.md"
+```
+
+`run_at` says when the rule runs: `pre-push` before a push and `check` in CI.
+Run it in a repository without a README, or empty the file for a moment:
 
 ```sh
+please sync
 please run
 ```
 
-The run ends with `FAIL`, names the Rule that prevented success and exits with
-code 1. Set `enabled` back to `false` when you are done.
+```text
+FAIL · 2 rules · 1 failed · 0.8 s · report 2
 
-## See it in the cockpit
+1 rule prevented success · first: README present · FAIL
+  Check reported a violation; inspect captured output with please status --details
+```
 
-The steps above work without a server. To have your repository appear in the
-cockpit, your team needs the server components
-([Operator](find-your-way/operator.md)). Then:
+With the hook in place, `git push` runs the same rules and stops at this point.
+Write a line into `README.md` and run `please run` again: it passes.
 
-1. Install the Git hooks with `please sync`, so the rules run before a commit
-   and a push.
-2. Run the rules in CI and send the result with
-   [`please publish`](cli.md#publish-a-report). The first CI run that arrives
-   makes the repository checked.
-3. Optionally, [bind a policy](cockpit/policies.md#bind-a-policy) to require
-   Rule Sets. Without one, a repository is judged by its latest CI run only.
+## Look at a report again
 
-## Next steps
+```sh
+please status
+please status --details
+```
 
-- Write your own checks and reviews, group them into Rule Sets and decide
-  where they run in the [configuration guide](configuration.md).
-- Learn how to preview, run and read results in [Running rules](running-rules.md).
-- Let Git run your Rules for you with [Git hooks](git-hooks.md).
-- Share results with your team by [publishing a report from CI](cli.md#publish-a-report).
+`please status` shows the newest report without running anything, and says
+`CURRENT` when your files are still those of the run and `STALE` when they
+changed. `--details` adds the output of each rule. Reports stay on your machine.
+
+## Keep it
+
+Delete the examples you do not need, `.please/rules/checks/always-ok`,
+`.please/rules/checks/deliberately-failing` and
+`.please/rules/reviews/product-consistency`. Then commit `.please/`. Everybody
+who clones the repository installs the hooks with `please sync`.
+
+## Next
+
+- [Write rules](guides/write-rules.md): scripts, triggers, groups of rules.
+- [Connect a repository](guides/connect-a-repository.md): run the rules in CI and
+  see the result in the cockpit.

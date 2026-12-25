@@ -16,6 +16,8 @@ linked:
     source: github:please-behave/cockpit
   - alias: github-collector
     source: github:please-behave/github-collector
+  - alias: platform
+    source: github:please-behave/platform
 docs:
   - README.md
   - src/**/*.md

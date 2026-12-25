@@ -6,8 +6,8 @@ with a PostgreSQL database.
 | Question | Where the answer is |
 | --- | --- |
 | How do I try all of it locally? | [Docker Compose example](../example-setup.md). |
-| How do the parts fit together? | [How it works](../how-it-works.md). |
-| How do senders authenticate at the gateway? | [Sender keys](../gateway.md#issue-and-rotate-sender-keys), [GitHub OIDC](../cli.md#authenticate-with-github-oidc). |
+| How do the parts fit together? | [How it works](../evidence.md). |
+| How do senders authenticate at the gateway? | [Sender keys](../gateway.md#issue-and-rotate-sender-keys), [GitHub OIDC](../guides/connect-a-repository.md#run-the-rules-in-ci). |
 | How do I set up the database? | [Migrate and start the ledger](../ledger.md#migrate-the-database-and-start-the-service). |
 | How do I configure the collector and its token? | [GitHub collector](../github-collector.md#configure-the-collector). |
 | How do users sign in to the cockpit? | [GitHub sign-in](../cockpit/operate.md#configure-github-sign-in). |
@@ -29,4 +29,4 @@ with a PostgreSQL database.
 2. Set up [ledger](../ledger.md) and [gateway](../gateway.md).
 3. Configure the [collector](../github-collector.md).
 4. Configure [cockpit sign-in](../cockpit/operate.md#configure-github-sign-in).
-5. Send a first [report from CI](../cli.md#publish-a-report).
+5. Send a first [report from CI](../cli.md#options-for-the-server).

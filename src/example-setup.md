@@ -36,7 +36,7 @@ with the new version.
   hash of the example key with the sender `example-ci`. This stack is
   configured for API-key authentication only. Use it to report hook
   attestations. To submit CI evidence, registrations or facts, configure a
-  gateway with [GitHub OIDC](cli.md#authenticate-with-github-oidc).
+  gateway with [GitHub OIDC](guides/connect-a-repository.md#run-the-rules-in-ci).
 - The cockpit uses the second published port, `http://127.0.0.1:8081`.
   See [Optional GitHub sign-in](#optional-github-sign-in) for browser access.
 

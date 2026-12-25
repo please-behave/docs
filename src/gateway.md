@@ -38,8 +38,8 @@ Keep them equal to the [ledger's](ledger.md#configure-the-ledger).
 
 | Credential | May send |
 | --- | --- |
-| API key, for developers and agents | Attestations whose execution points are all from `pre-commit`, `commit-msg` and `pre-push`, [push records](git-hooks.md#link-hook-runs-to-a-commit) and commit links. |
-| [GitHub OIDC](cli.md#authenticate-with-github-oidc), for CI | Everything above, attestations at `check` and other points, registrations of rules, Rule Sets, policies and deployment targets, and release and deployment facts. |
+| API key, for developers and agents | Attestations whose execution points are all from `pre-commit`, `commit-msg` and `pre-push`, [push records](cli.md#git-hooks) and commit links. |
+| [GitHub OIDC](guides/connect-a-repository.md#run-the-rules-in-ci), for CI | Everything above, attestations at `check` and other points, registrations of rules, Rule Sets, policies and deployment targets, and release and deployment facts. |
 
 An API key that sends something else receives `403 Forbidden`. The repository in
 an attestation, push record, registration or release must match the verified
@@ -87,5 +87,5 @@ before the gateway when a feature needs a newer ledger.
 | `504` | The ledger did not answer in time. |
 
 Every answer other than `2xx` and `401` carries a reason code, and each response
-has a request ID. See [Diagnose a failed delivery](cli.md#diagnose-a-failed-delivery)
+has a request ID. See [Diagnose a failed delivery](cli.md#when-a-delivery-fails)
 and [Trace one failed delivery](logs.md#trace-one-failed-delivery).

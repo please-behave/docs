@@ -54,7 +54,7 @@ show lower numbers until it has finished. It logs its progress, resumes after a
 restart and needs no step from you.
 
 Upgrade the ledger before the components that need its newer features. A
-[policy without a version](governance-policies.md#which-state-applies), for
+[policy without a version](guides/make-rules-mandatory.md#register-the-policy), for
 example, needs ledger 2.0.0 or later.
 
 ## Check readiness

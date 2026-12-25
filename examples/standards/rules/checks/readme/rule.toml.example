@@ -1,0 +1,9 @@
+kind = "please-behave/rule"
+format = 2
+id = "repository-readme"
+name = "README present"
+version = "1.0.0"
+description = "The repository has a README with content"
+
+[check]
+command = "test -s README.md"

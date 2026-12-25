@@ -1,76 +1,84 @@
 # Policies
 
-**What is required of whom, from when, and how much of it is met?**
+This area answers what is required of whom, from when, and how much of it is met.
 
-A [governance policy](../governance-policies.md) makes versions of Rule Sets
-mandatory for classes of repositories from a date. A Rule Set is a named,
-versioned group of rules. A requirement is one such Rule Set for one
-repository.
+A **policy** makes versions of Rule Sets mandatory for groups of repositories,
+each from a date. A **requirement** is one such Rule Set for one repository. How
+to write a policy is described in
+[Make rules mandatory](../guides/make-rules-mandatory.md).
 
-The **Policies** area lists the organizations you can see. Choose one. Its page
-starts with a sentence: how many policies are bound, how many requirements are
-not met or waived, and when the next one starts. Without a bound policy, the
-repositories are judged by their latest CI run only.
+If you see several organizations, the area starts with a comparison: how many
+policies each has and how many requirements are not met. It also shows what comes
+up and which exemptions are in effect across all of them. Choose an organization
+to open its page.
 
 ## Required now
 
-One row for each requirement of a policy that is in force: the Rule Set and the
-lowest version it needs, the classes, since when, how many repositories meet it
-and how many do not.
+For each requirement in force you see the Rule Set and the lowest version it
+needs, for whom and since when it applies, and how many repositories meet it.
+Select a number to get the list of these repositories. The others have one of
+these outcomes:
 
-| Shown | Meaning | What the team does |
+| Outcome | Meaning | What the repository does |
 | --- | --- | --- |
-| **Version too old** | A version below the minimum is used. | Raise the version. |
-| **Not passed in full** | The version is sufficient, but a rule failed, is missing or is unverified. | Fix the rule, or see [unverified results](../versioning-rules.md#why-a-result-shows-as-unverified). |
-| **Not adopted** | The latest CI run does not use the Rule Set. | [Import it](../external-rule-sets.md). |
-| **No CI run** | Nothing to judge. | [Publish from CI](../cli.md#publish-a-report). |
-| **Waived** | A waiver excuses it until a date. | Meet it before then. |
+| **Not adopted** | The latest CI run does not use the Rule Set. | [Import it](../guides/share-rules.md#import-a-rule-set). |
+| **Version too old** | It uses a version below the one required. | [Raise the version](../guides/share-rules.md#take-a-new-version). |
+| **Not passed in full** | The version is new enough, but a rule failed, could not run, did not run or is unverified, or the version is not registered. | Fix what the page names. [Passed in full](../evidence.md#when-a-rule-set-is-passed-in-full) has the details. |
+| **No CI run** | There is nothing to judge. | [Connect the repository](../guides/connect-a-repository.md). |
+| **Waived until** | A waiver excuses it until that date. | Be ready by then. |
 
-Select a number to list exactly those repositories.
+A repository that belongs to several groups must reach the highest version that
+is required of any of them.
+
+Every outcome except **Met**, **Waived until** and **No CI run** makes the
+repository **To fix**. Without a CI run it is **Not checked**.
 
 ## Coming up
 
-Requirements announced for a later date, with how many repositories are
-**Ready** and **Not ready**. Ready means the repository would meet it today. An
-announced requirement never counts against a repository before its date. Please
-Behave does not run a Rule Set against repositories that do not use it, so a
-team tries the new version in a pull request first.
+Here are the requirements with a later date, and how many repositories are
+**Ready** for it. Ready means that the repository would meet the requirement
+today. An announced requirement never counts against anybody before its date.
+
+Nobody runs a Rule Set on trial for you. A repository that does not use it yet is
+simply not ready, and finds out what is missing when it
+[tries it in a pull request](../guides/share-rules.md#try-it-in-a-pull-request).
 
 ## Exemptions
 
-Two kinds exist:
+An exemption is either **ending**, a waiver with a date in the policy, or
+**standing**, a repository whose [monitoring](repositories.md#change-how-a-repository-is-monitored)
+is Lenient or Ignored. You see which ones are in effect, with reason and origin,
+whether the repository is ready for the end of its waiver, which ones ended in
+the last 90 days, and which waivers excuse nothing at the moment.
 
-- **Ending:** a [waiver](../governance-policies.md#waivers), declared in the
-  policy file with a reason and an end date. To ask for one, propose a change to
-  the policy file.
-- **Standing:** the [monitoring mode](repositories.md#monitoring-modes) Lenient
-  or Ignored, which lasts until someone changes it.
+## Which policy applies
 
-The section lists what is in effect, what ended in the last 90 days and which
-declared waivers do not excuse anything yet. **History** below it shows how the
-requirements were met over time.
+For each policy the page names the repository, folder and branch it comes from,
+who put it into effect, and the commit of the content that applies. **Not
+registered yet** means that the policy requires nothing until its
+[CI registers it](../guides/make-rules-mandatory.md#register-the-policy).
 
-## Policies and classes
-
-Each bound policy is shown with its repository, branch, folder, who bound it and
-when, and the state registered last, named by commit and time. A policy that is
-**Not registered yet** requires nothing until a CI run of its repository
-registers it. Classes show how each selects repositories and warn when a class
-matches none, or when properties of some repositories are unknown. Then the
-[collector may lack a permission](../github-collector.md#read-custom-properties).
-The binding history is folded below.
-
-**Show as of** opens the page for the end of an earlier day, read-only.
+It also lists the classes with the number of repositories in each. A class with 0
+repositories, or a note about unknown properties, usually means that a property
+is misspelled or that the server may not read the properties from GitHub.
 
 ## Bind a policy
 
-Only an [organization administrator](../governance-policies.md#organization-administrators)
-can bind or unbind.
+Binding puts a policy into effect for an organization. Only an
+[administrator of the organization](access.md#who-may-change-what) can do it.
 
 1. Choose **Bind policy**.
-2. Enter the repository name inside the organization, the branch and the folder.
-   Use `.` for the repository root.
-3. Confirm. The requirements apply once the policy is registered.
+2. Enter the repository of the policy by its name within the organization, the
+   branch and the folder. `.` stands for the root of the repository.
+3. Confirm.
 
-To remove one, choose **Unbind**. The dialog first says how many requirements
-stop applying. History and earlier statements keep what applied.
+**Unbind** ends it. The dialog says first how many requirements stop applying.
+The history and older statements keep what applied until then.
+
+In the cockpit an organization can bind only policies from its own repositories.
+
+## Look at a past day
+
+**Show as of** shows which policies, requirements, classes and waivers applied at
+the end of a day. Who met them on that day is in the
+[statement for a period](statement.md).

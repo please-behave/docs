@@ -11,4 +11,17 @@ create-missing = false
 site-url = "/docs/"
 
 [output.html.redirect]
+"/adapters.html" = "guides/let-ai-review.html"
+"/cockpit/overview.html" = "../cockpit.html"
+"/external-rule-sets.html" = "guides/share-rules.html"
+"/faq.html" = "guides/when-something-looks-wrong.html"
+"/find-your-way.html" = "overview.html"
+"/git-hooks.html" = "cli.html"
+"/governance-policies.html" = "guides/make-rules-mandatory.html"
+"/how-it-works.html" = "evidence.html"
+"/recording-deployments.html" = "guides/record-releases-and-deployments.html"
+"/recording-releases.html" = "guides/record-releases-and-deployments.html"
+"/registering-rules.html" = "guides/share-rules.html"
 "/reports.html" = "cockpit.html"
+"/running-rules.html" = "cli.html"
+"/versioning-rules.html" = "guides/share-rules.html"

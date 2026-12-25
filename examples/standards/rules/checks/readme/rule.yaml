@@ -1,0 +1,9 @@
+purpose: Every repository introduces itself.
+problem: Without a README nobody can tell what a repository is for or whom to ask.
+value: A new reader finds the way in without asking around.
+conditions:
+  - statement: README.md exists at the root of the repository and is not empty.
+    rationale: Code hosts show this file first.
+limitations:
+  - The rule does not judge whether the text is helpful.
+placement: Shared, because it applies to every repository.

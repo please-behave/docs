@@ -1,77 +1,100 @@
-# Cockpit
+# Read the cockpit
 
-**What does the cockpit answer?** Whether your repositories are in order, what
-needs fixing and what shows it.
+The cockpit is the web interface of Please Behave. It shows whether your
+repositories are in order, what needs fixing and what the evidence is. You sign
+in with your GitHub account and see the repositories that
+[GitHub gives you access to](cockpit/access.md).
 
-The cockpit is the web interface of Please Behave. It shows what was reported to
-the [ledger](ledger.md). It blocks nothing and decides nothing. You sign in with
-your GitHub account and see the repositories GitHub gives you access to
-([who sees what](cockpit/operate.md#who-sees-what)).
+| Area | Question it answers |
+| --- | --- |
+| [Overview](#the-overview) | Are we in order, and if not, what needs doing? |
+| [Repositories](cockpit/repositories.md) | How is this repository doing, and why? |
+| [Policies](cockpit/policies.md) | What is required of whom, from when, and who meets it? |
+| [Rules](cockpit/rules.md) | Which rules exist, who uses them and how do they fare? |
+| [Evidence](cockpit/evidence.md) | What was run, released and deployed? |
 
-## The five areas
-
-| Area | Question | What you find |
-| --- | --- | --- |
-| [Overview](cockpit/overview.md) | Are we in order, and if not, what needs doing? | The number of repositories in each state, what to fix, what changed and what comes up. |
-| [Repositories](cockpit/repositories.md) | How is this repository doing, and why? | The list of repositories and one page for each. |
-| [Policies](cockpit/policies.md) | What is required of whom, from when? | The requirements of each organization and who meets them. |
-| [Rules](cockpit/rules.md) | Which rules exist, who uses them and how do they fare? | Rule Sets, rules, adoption and failures. |
-| [Evidence](cockpit/evidence.md) | What was reported? | Runs, releases and deployments. |
-
-For one document that covers a period, for example for an audit, use the
-[statement for a period](cockpit/statement.md). Setting up and running the
-service is described in [Operate the cockpit](cockpit/operate.md).
-
-The field **Go to** in the header opens the page of a repository, rule, Rule Set
-or release tag as you type its name. A release tag is found only among the
-latest release of each repository. The footer links the glossary, which lists
-each word the cockpit uses next to the word the command line and this book use,
-and **Where things moved**, for addresses of the earlier cockpit.
+A [statement for a period](cockpit/statement.md) puts the answers for a past
+period into one document. The footer links a glossary of every word the cockpit
+uses, with a list of what the cockpit does not hold.
 
 ## The four states of a repository
 
-Every repository that is not archived has exactly one state. Counts, lists and
-histories all use these states. The first one that applies wins.
+Every repository has exactly one state, and all counts, lists and histories use
+it. Only [archived repositories](cockpit/repositories.md#find-repositories) have
+none.
+
+{{#include cockpit/repository-state.svg}}
 
 | State | Meaning | What to do |
 | --- | --- | --- |
-| **Exempt** | Monitoring is set to Ignored, on purpose. | Nothing. The reason is shown with the mode. |
-| **To fix** | A [requirement](cockpit/policies.md) is not met, or the latest CI run failed or ended with an error. The reason is named. | Open the repository page and fix what it names. |
+| **Exempt** | An administrator set monitoring to Ignored. | Nothing. |
+| **To fix** | A requirement is not met, or the latest CI run failed or ended with an error. | Open the repository. The reason is named. |
 | **Not checked** | The cockpit cannot tell. | See the reasons below. |
-| **In order** | Nothing required is open and the latest CI run did not fail. | Nothing. |
+| **In order** | Everything required is met and the latest CI run passed. | Nothing. |
 
-A repository is **Not checked** for one of these reasons:
+Without a policy nothing is required, and the latest CI run alone decides.
 
-- **Never set up:** no CI run was ever reported. Add Please Behave to the
-  repository and [publish from CI](cli.md#publish-a-report).
-- **Latest commit not checked:** the newest commit of the default branch has had
-  no CI run for too long. Check that CI ran and could deliver its result.
-- **Repository list out of date:** the
-  [GitHub collector](github-collector.md) has not synced recently. Ask your
-  operator.
-- **No commit observed yet:** the collector has not seen a commit.
+**Not checked** has one of these reasons:
 
-A repository that is waiting for CI on a very new commit stays **In order**.
-Only runs at the CI checkpoint count for a state. Local runs before a commit or
-push are shown but change nothing.
+| Reason | What helps |
+| --- | --- |
+| Never set up | No CI run ever arrived. [Connect the repository](guides/connect-a-repository.md). |
+| Latest commit not checked | The newest commit of the default branch has had no CI run for more than an hour, or the time your operator set. See [Nothing arrives from CI](guides/when-something-looks-wrong.md#nothing-arrives-from-ci). |
+| Repository list out of date | The server has not heard from GitHub lately. Tell your operator. |
+| No commit observed yet | The repository is new or empty. Wait a few minutes after the first commit. |
 
-A **finding** is a requirement that is not met, or a failed check.
+A new commit that is still waiting for CI does not change the state at once.
 
-## Scope, period and refresh
+## The Overview
 
-**Scope** narrows the pages to some repositories. Choose one organization,
-**My repositories** or all of them. **My repositories** are those where you have
-at least push access. If you administer no organization and only some of the
-repositories you see are yours, you start on **My repositories**. The overview
-and the repository list also offer a **class** filter, for the groups of
-repositories that a policy defines. The scope is part of the address, so you can
-share a link; **My repositories** then shows each reader their own.
+The Overview answers these questions for the repositories you chose:
 
-**Period** applies to histories: 30, 90 or 400 days, each ending today. Days are
-UTC days. A history begins when the ledger first recorded it, and earlier days
-are not reconstructed.
+- **Are we in order?** One sentence and three numbers. Each number leads to the
+  repositories behind it.
+- **What needs fixing?** The repositories in the state To fix, the oldest first.
+- **What is nobody checking?** The number for each reason of Not checked.
+- **What changed?** Repositories that are newly to fix, back in order, newly
+  ignored or new, and waivers that began or ended, since yesterday, 7 or 30 days
+  ago.
+- **What is most often not met?** The Rule Sets that the most repositories miss.
+  One of them often explains a large part of the open work.
+- **What is coming up?** The dates of the next 90 days on which a requirement
+  starts or a waiver ends, and how many repositories are not ready.
+- **Is it getting better?** The states of the repositories and the requirements
+  not met, over time.
+- **Which organization needs attention?** A comparison, if you see several.
+- **Do local checks run before a push?** One sentence that leads to
+  [Local checks](cockpit/repositories.md#local-checks).
 
-**Refresh:** the list views show how old their data is and read again on their
-own while the browser tab is visible. The default is every five minutes. Use
-**Refresh** to read at once, or change **Refresh interval**. Single pages of a
-run, release or commit do not refresh on their own.
+A repository that is not ready for something within 30 days is marked with a
+hint. A hint does not change its state.
+
+## Choose what you see
+
+**Scope.** Narrow the pages to one organization or to **My repositories**, which
+are those you can push to. Within one organization, the Overview, the list of
+repositories and Local checks can also be narrowed to a **class**, a group that a
+policy defines. If you administer no organization and can push to some of the
+repositories you see, you start with your own.
+
+**Period.** Histories cover 30, 90 or 400 days up to today. A history begins on
+the day the server first recorded it.
+
+**Days.** A day begins and ends in the time zone your operator set for the
+installation, UTC if nothing was set. This holds for the dates in policies and
+for all histories, so everybody sees the same numbers. Single points in time are
+shown in your own time zone.
+
+**Address.** Scope, period, filters and past days are part of the address. Share
+the link and the other person sees the same view, limited to the repositories
+they may see. **My repositories** then means theirs.
+
+**Go to.** Type the name of a repository, rule or Rule Set into the field in the
+header, or a repository and a version such as `shop 2.4.0`. You can also paste
+the address of a repository, release or commit on GitHub. A version alone finds
+only the latest release of a repository.
+
+**Refresh.** Lists read their data again every five minutes. You can change the
+interval, or read at once with **Refresh**. The page of a single run, commit or
+release changes only when you load it again. The theme, the interval and the
+width of columns are kept in your browser.

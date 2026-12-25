@@ -4,10 +4,14 @@
 
 This repository contains the user documentation for Please Behave. Read the [published documentation](https://please-behave.github.io/docs/).
 
-The book covers the CLI, gateway, ledger, GitHub collector, and cockpit. The
-[Docker Compose walkthrough](https://please-behave.github.io/docs/example-setup.html)
-uses the stack in [`compose/`](compose/) to report and read back a Git-hook attestation.
-The dummy adapter and an illustrative project setup are in [`examples/`](examples/).
+The book is for the people who use Please Behave: it explains what it does, how to
+read the cockpit and how to connect repositories, write rules and make them
+mandatory. How to run the server is described in the
+[platform repository](https://github.com/please-behave/platform). The files that the
+book shows are in [`examples/`](examples/).
+
+Please Behave is free for noncommercial use. See
+[License and commercial use](https://please-behave.github.io/docs/overview.html#license-and-commercial-use).
 
 The purpose and principles of Please Behave, and the requirements and decisions of each component, are in the [Why repository](https://github.com/please-behave/why).
 

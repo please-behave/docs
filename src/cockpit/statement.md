@@ -1,55 +1,44 @@
 # Statement for a period
 
-**What was required, how did it go and what is still open, over a period of
-time?**
+The statement is one document that says what was required over a period, how it
+went and what is still open. It is made for filing, for example for an audit or a
+report to management.
 
-The statement is one printable document, for example for an audit. Open it with
-**Export for a period** on the overview, a repository page or the history of a
-policies page. Its address is `/statement`.
+## Create it
 
-## Scope and period
+1. Open **Statement for a period**. The Overview, the page of a repository, the
+   page of an organization's policies and the area Evidence link to it.
+2. Choose the repositories: a single one, or a set by organization, **My
+   repositories**, a class of a policy or a property on GitHub. Several choices
+   narrow the set together. A single policy or Rule Set cannot be chosen.
+3. Choose the first and the last day. The period covers at most 400 days.
+4. Decide on two options. Names of people are left out unless you choose
+   **Include names**. Repositories that are archived today are left out unless you
+   choose **Include archived repositories**.
+5. **Print** it, also into a PDF, or **Export JSON** to process the same data.
 
-The scope is one repository, or a set chosen by organization, **My
-repositories**, a class of a policy or a custom property of GitHub
-(`name:value`). Choosing several narrows the set. A single policy or Rule Set
-cannot be the scope.
+## What it contains
 
-The period has a start and an end date, both included, at most 400 days and not
-beyond today. The default is the last 90 days. The head of the document names
-scope, period, time of production and the number of repositories.
+- the states of the repositories on the first and the last day
+- what was required, by which policy
+- how it developed day by day
+- what was not met, and for how long
+- what could not be judged
+- the exemptions in effect, with their reasons
+- every release and every deployment with its verdict
+- the rules that ran and failed
+- what the statement does not contain
 
-## Sections
+The head names the scope, the period, the time zone, the time of production and
+the number of repositories.
 
-1. **Summary:** the repository states on the first and last day, and the
-   direction.
-2. **What was required:** policies, classes, Rule Sets and minimum versions.
-3. **How it developed:** requirements per day.
-4. **What was not met, and for how long:** the longest first, with open ones.
-5. **What could not be judged:** repositories that are not checked. For a past
-   end date they are only counted.
-6. **Exemptions:** waivers and monitoring modes in effect.
-7. **Releases:** every release in the period with its verdict.
-8. **The rules that ran:** which failed or could not run.
-9. **What this statement does not contain.**
+## Before you file it
 
-Each section defines its terms and says when its history starts, if that is
-inside the period. Some sets, for example one without an organization, only
-list what was not passed in full in section 4; the statement says so. An
-organization with repositories on several code hosts gets no history sections.
-
-Names of people are left out. **Include names** adds them. Repositories archived
-today are left out; **Include archived repositories** adds them.
-
-## Print and export
-
-- **Print** opens the print dialog of the browser, from which you can save a
-  PDF. Tables are printed in full.
-- **Export JSON** saves `statement-<from>-to-<to>.json` with the same data,
-  including every day of the charts.
-
-## Limits
-
-Local runs count for no requirement. The output of rules is not held. Which
-version of a Rule Set was used on a past day is not recorded. "Verified" is
-judged against the rules as registered today. A statement shows only the
-repositories its reader can see, so two readers can get different numbers.
+- **It shows what its reader may see.** Two people can get different numbers for
+  the same period. State whose access was used.
+- **It uses the repositories, names and registered rules of today**, also for a
+  past day.
+- **A set without an organization** lists in the section on what was not met only
+  the Rule Sets not passed in full.
+- **A history may begin inside the period.** The section then names the day.
+- **Local runs count for nothing** in it, and the output of rules is not held.

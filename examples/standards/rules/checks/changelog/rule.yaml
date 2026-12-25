@@ -1,0 +1,9 @@
+purpose: Users can read what changed between two versions.
+problem: Without a changelog a user has to read commits to learn what an update brings.
+value: Updates can be judged before they are installed.
+conditions:
+  - statement: CHANGELOG.md has at least one heading of the second level.
+    rationale: Each version gets a heading of its own.
+limitations:
+  - The rule does not check that the newest version is listed.
+placement: Shared, because it applies to every repository.

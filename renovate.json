@@ -18,6 +18,27 @@
   "platformAutomerge": false,
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "github-actions": {
+    "managerFilePatterns": [
+      "/^examples/workflows/[^/]+\\.yml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the Please Behave CLI that the example workflows of the book install.",
+      "managerFilePatterns": [
+        "/^examples/workflows/[^/]+\\.yml$/"
+      ],
+      "matchStrings": [
+        "uses:\\s*please-behave/action@[0-9a-f]{40}[^\\n]*\\n\\s+with:\\n\\s+version:\\s*v(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "packageNameTemplate": "please-behave/cli",
+      "depNameTemplate": "please-behave/cli",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
   "packageRules": [
     {
       "matchUpdateTypes": [

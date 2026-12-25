@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 170" style="max-width: 600px; width: 100%; height: auto" role="img" aria-labelledby="requirement-life-title">
+  <title id="requirement-life-title">A policy is written, registered and bound. Until the date the requirement is coming up, and repositories are Ready or Not ready. From the date it is required, and repositories are Met, Not met or Waived. When a waiver ends, the requirement counts for that repository again.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 70h580m-6-5l6 5l-6 5"/>
+    <path d="M40 62v16M120 62v16M200 62v16"/>
+    <path stroke-width="3" d="M380 54v32"/>
+    <path stroke-dasharray="4 3" d="M500 62v16"/>
+    <path d="M206 98v8h168v-8M386 98v8h198v-8"/>
+  </g>
+  <g fill="currentColor" font-family="sans-serif" font-size="13" text-anchor="middle">
+    <text x="40" y="50">written</text>
+    <text x="120" y="50">registered</text>
+    <text x="200" y="50">bound</text>
+    <text x="380" y="42" font-weight="600">date</text>
+    <text x="500" y="50">waiver ends</text>
+    <text x="290" y="126" font-weight="600">Coming up</text>
+    <text x="290" y="146">Ready or Not ready</text>
+    <text x="485" y="126" font-weight="600">Required now</text>
+    <text x="485" y="146">Met, Waived or not met</text>
+  </g>
+</svg>

@@ -4,7 +4,7 @@ Gateway, ledger, cockpit and GitHub collector write their logs in one format,
 so that you can collect them in one place and follow a request from one
 component to the next. This page is for operators. Workflow authors find the
 reason codes of a failed delivery in
-[Diagnose a failed delivery](cli.md#diagnose-a-failed-delivery).
+[Diagnose a failed delivery](cli.md#when-a-delivery-fails).
 
 You need them when you operate the services or follow a failed delivery.
 
@@ -84,7 +84,7 @@ in the gateway log.
 
 1. Take the request ID from the diagnostic of the CLI, which ends with
    ` (reason=<code> request_id=<uuid>)`. See
-   [Diagnose a failed delivery](cli.md#diagnose-a-failed-delivery). A transport
+   [Diagnose a failed delivery](cli.md#when-a-delivery-fails). A transport
    failure has no request ID, because the gateway never answered.
 2. Find the lines of the gateway with that ID. The line that closes the
    request shows the `route`, the `status`, the `duration_ms` and the `reason`.

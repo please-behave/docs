@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: please-behave/action@198a4a6597c532d973f0760c1de22bb0c50c8a3f # v2.5.0
+        with:
+          version: v4.6.1
+          run: 'false'
+      - run: please trust https://github.com/example-org/standards.git
+      - uses: please-behave/action@198a4a6597c532d973f0760c1de22bb0c50c8a3f # v2.5.0
+        with:
+          install: 'false'
+          sync: 'true'
+          checks-only: 'true'
+          gateway-url: ${{ github.event_name == 'push' && secrets.PLEASE_GATEWAY_URL || '' }}

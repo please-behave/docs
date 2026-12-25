@@ -1,0 +1,28 @@
+kind = "please-behave/policy"
+format = 2
+
+[classes.everyone]
+type = "all"
+
+[classes.production]
+type = "attribute"
+name = "tier"
+values = ["production"]
+
+[classes.pilots]
+type = "repositories"
+repositories = ["github.com/example-org/shop"]
+
+[[assignments]]
+rule_set = { source = "github.com/example-org/standards", path = "sets/baseline", id = "baseline" }
+classes = ["everyone"]
+stages = [
+  { date = "2027-03-01", minimum_version = "1.0" },
+  { date = "2027-06-01", minimum_version = "1.1" },
+]
+
+[[waivers]]
+repository = "github.com/example-org/legacy-app"
+rule_set = { source = "github.com/example-org/standards", path = "sets/baseline", id = "baseline" }
+reason = "Replaced by shop and switched off after the migration."
+expires = "2027-05-01"

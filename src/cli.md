@@ -1,217 +1,183 @@
-# CLI
+# Command line
 
-The CLI, `please`, runs the rules in `.please/` against your repository and
-reports results. Every developer, agent environment and CI job that runs rules
-needs it. Start with
-[Getting started](getting-started.md), write rules in the
-[configuration guide](configuration.md), run and read them in
-[Running rules](running-rules.md) and let Git run them with
-[Git hooks](git-hooks.md). Use `please publish` in CI to send an attestation
-to the [gateway](gateway.md). Use
-`please record release` to [record a release](recording-releases.md) or
-`please record deployment` to [record a deployment](recording-deployments.md).
-For installation, see the [CLI releases](https://github.com/please-behave/cli/releases).
+The program `please` runs the rules of a repository. This page lists its commands,
+what they return and how they behave. `please help` and `please <command> --help`
+show the options of your version.
 
-## Configure publication
+Run every command in the root of the Git repository.
 
-Use an HTTP or HTTPS gateway origin, and HTTPS for a remote gateway. The
-origin may have a port and a trailing slash. Credentials, queries, fragments
-and paths other than `/` are invalid. For `please publish`, `--gateway-url`
-takes precedence over the `PLEASE_GATEWAY_URL` environment variable.
-Registration and fact commands require `--gateway-url`. See
-[Report hook runs](git-hooks.md#report-hook-runs) for automatic delivery.
+## Commands
 
-Set `PLEASE_AGENT` to include an agent in each attestation. The CLI copies
-the value as supplied if it contains 1 to 256 Unicode characters without NUL
-characters and omits the field otherwise.
+| Command | What it does |
+| --- | --- |
+| `please init` | Creates `.please/` with examples. Stops if the directory exists. |
+| `please sync` | Checks all files in `.please/`, fetches imports and installs, updates or removes the Git hooks. |
+| `please trust <repository>` | Allows imports from a repository on this machine. `--list` shows them, `--remove` takes one back. |
+| `please run` | Runs the rules of a checkpoint and saves a report. |
+| `please status` | Shows a saved report without running anything. |
+| `please publish` | Sends the newest report to the server. |
+| `please register` | Sends versions of rules and Rule Sets, targets and policies. `--dry-run` only checks them. |
+| `please record release` | Reports which commit a version was built from. |
+| `please record deployment` | Reports what was deployed to a target. |
 
-Set `PLEASE_CONTEXT` to tell apart several runs of one execution point that
-happen in parallel, for example the jobs of a CI matrix. The CLI copies the
-value as supplied into each attestation if it contains 1 to 128 Unicode
-characters without NUL characters and omits the field otherwise, at every
-execution point. A single run needs no context and is reported without one.
-The context never changes the local report or a verdict.
+`--no-color` works with every command, as does the variable `NO_COLOR`.
 
-### Authenticate with GitHub OIDC
+### Options of `please sync`
 
-`please publish`, `please register`,
-`please record release` and `please record deployment` authenticate
-exclusively with GitHub OIDC. Grant the GitHub Actions job or workflow
-`id-token: write`. If GitHub's token request environment is missing, the CLI
-names the missing variable and points to this permission.
+`--yes` installs hooks without asking. It is required where no terminal is attached,
+such as in CI. It never grants trust.
 
-Add the [`[publish]` table](configuration.md#publish-settings) to
-`.please/config.toml`. An empty table works with a matching `origin` for
-commands that identify the checkout's repository.
+### Options of `please run`
 
-The gateway operator must allow the workflow's repository and configure
-the exact audience. For
-`--gateway-url https://gateway.example.org:8443/`, the audience is
-`https://gateway.example.org:8443`. The gateway requires the attestation's
-[normalized repository identity](gateway.md#check-ingest-and-readiness) to
-match the workflow's repository.
+| Option | Meaning |
+| --- | --- |
+| `--at <point>` | The checkpoint. Default: `pre-push`. |
+| `--checks-only` | Runs checks and leaves AI reviews out. They are reported as `NOT_RUN`, and the result speaks only for the checks. |
+| `--plan` | Shows what would run and with which input. Runs nothing and saves nothing. |
+| `--json` | Prints the plan as [JSON](https://github.com/please-behave/cli/blob/main/why/contracts/plan/preview.md). |
+| `--fail-fast` | Starts nothing more after the first failure that blocks. |
+| `--max-parallel <n>` | How many checks run at the same time. |
+| `--progress <style>` | `auto`, `plain` or `tty`. |
 
-## Publish a report
+### Options of `please status`
 
-In CI, run your rules and publish the saved report from the Git checkout root.
+`--details` adds findings and the output of the rules. `--report <number>` shows an
+older report.
 
-```sh
-please run --at check
-please publish --gateway-url https://gateway.example.org
-```
+### Options for the server
 
-The newest saved report must still be `CURRENT` according to `please status`.
-Reports from `pre-commit` and `commit-msg` can be published without a saved
-Git commit. All other reports require one. A current report with a `FAIL`
-or `ERROR` verdict is also eligible for delivery. Explicitly publishing an
-eligible report after automatic delivery creates a separate attestation without
-the hook's `run_id`. See [Link hook runs to a commit](git-hooks.md#link-hook-runs-to-a-commit)
-for the association that automatic hook reporting provides.
+| Command | Options |
+| --- | --- |
+| `please publish` | `--gateway-url`, or the variable `PLEASE_GATEWAY_URL` |
+| `please register` | `--gateway-url`, not needed with `--dry-run` |
+| `please record release` | `--gateway-url`, `--version`, and `--commit` if it is not the current one |
+| `please record deployment` | `--gateway-url`, `--target`, `--repository`, and either `--version` or `--commit` |
 
-Each result carries its duration in milliseconds as `duration_ms`. A gateway
-that supports it forwards the duration to the ledger; see
-[Publish rule durations](cockpit/operate.md#publish-rule-durations).
+These commands work only in GitHub Actions, in a job with `id-token: write`. Commits
+are given with their full ID.
 
-The gateway receives only the summary described in
-[Evidence and its limits](how-it-works.md#evidence-and-its-limits); captured
-output, findings and explanations stay local. A successful `please publish`
-exit confirms gateway acceptance. The saved
-verification verdict stays as recorded by the run. On failure, read the CLI's
-diagnostic for credential, rate limit, document, gateway, or connection errors.
-The command exits with code 2 and leaves the report untouched. In CI, publish
-explicitly after you capture the exit status of the run, also when the run
-fails, and decide in your workflow how to treat a delivery failure.
+## Results
 
-See the [publish configuration contract](https://github.com/please-behave/cli/blob/main/why/contracts/configuration/project.md#publish-settings)
-and [report contract](https://github.com/please-behave/cli/blob/main/why/contracts/report/document.md#publishing-evidence).
+| Result | Meaning | Stops the run from passing |
+| --- | --- | --- |
+| `PASS` | The expectation holds. | |
+| `FAIL` | The rule found a violation. | Yes, except for an advisory review |
+| `ERROR` | The rule reached no verdict. | Yes, except for an advisory review |
+| `NOT_RUN` | The rule was due but not started, for example after a failed prerequisite. | The cause does |
+| `CANCELLED` | The rule was stopped while it ran. | Yes |
 
-## Diagnose a failed delivery
+Checks run first and at the same time. Reviews follow only if all checks passed.
+A checkpoint without rules passes.
 
-Every diagnostic of `please publish`, `please register` and `please record`
-that results from an exchange with the gateway ends with ` (reason=<code>)` or
-` (reason=<code> request_id=<uuid>)`. The exit status stays `2`. Outcomes that the receipt reports for single items and errors that
-arise before a request is sent carry no suffix.
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success. For `please run`: all required rules passed. |
+| 1 | A rule failed, or `please status` found a report that is out of date. |
+| 2 | An error: a wrong file or option, a rule that could not run, a missing trust or confirmation, a failed delivery. |
+| 3 | `please status` was asked for a report that does not exist. |
+
+For a report that is up to date, `please status` returns the code of its run.
+
+## Reports
+
+Each run saves `.please/reports/<number>.json`. The newest ten are kept, unless you
+[change the number](configuration.md#project-settings). A report holds the output of
+the rules without removing secrets, so Git ignores the directory.
+
+`please status` compares the report with your files:
+
+| Word | Meaning |
+| --- | --- |
+| `CURRENT` | Nothing changed since the run. |
+| `STALE` | Files or the commit changed. |
+| `UNKNOWN` | The comparison is not possible, because some files could not be read completely. |
+
+`please publish` sends only a report that is `CURRENT`.
+
+## Variables
+
+| Variable | Meaning |
+| --- | --- |
+| `PLEASE_GATEWAY_URL` | Address of the server for results |
+| `PLEASE_GATEWAY_KEY` | Key for results from Git hooks |
+| `PLEASE_AGENT` | Name of the coding agent, shown in the cockpit as claimed. At most 256 characters. |
+| `PLEASE_CONTEXT` | Variant, to tell parallel runs apart. At most 128 characters. |
+| `PLEASE_CHANGE_BASE` | Commit with which reviews at `check` compare. The GitHub Action sets it. |
+
+Rules and adapters see none of the variables that begin with `PLEASE_`.
+
+## Git hooks
+
+`please sync` installs only the hooks that your rules need: `pre-commit`,
+`commit-msg` and `pre-push`. Do not copy them between clones.
+
+- **An existing hook** is kept if it is an executable `#!/bin/sh` script. The part
+  of Please Behave goes to its beginning, between two marked lines. In any other case
+  `please sync` stops and changes nothing. Turn the hook into such a script, or call
+  `please run --at <point>` from your own tool.
+- **`core.hooksPath`** is respected if it points into the working tree.
+- **A hook looks at your files as they are**, not at what is staged or pushed.
+- **A hook never changes anything itself.** If hooks or imports are out of date, it
+  stops and asks for `please sync`.
+
+A hook also stops Git if `please` is not on the `PATH`.
+
+If hooks [send results](guides/connect-a-repository.md#send-local-results-too), three
+more hooks note which run belongs to which commit. This stays right after an amend, a
+rebase or a squash on your machine. It is lost after a cherry-pick, or a squash or
+rebase merge on GitHub. At the push one report names the commits that go out, 100 at
+most. Each delivery waits at most 30 seconds.
+
+## When a delivery fails
+
+The message ends with a reason and, if the server answered, with an ID:
 
 ```text
 ... (reason=invalid_document request_id=<uuid>)
 ```
 
-The reason is the code that the gateway sent in the response header
-`X-Reason`. The CLI uses its own code when the response has none, such as for
-status `401`, which never carries a reason. The request ID is the ID that the
-gateway wrote to its log. A transport failure has no request ID. Give the
-request ID to the operator of the gateway, who can
-[follow the request](logs.md#follow-a-request) through the logs.
+| Reason | Meaning and next step |
+| --- | --- |
+| `gateway_unreachable` | No answer. Check the address, the network and the proxy. |
+| `unauthorized` | The key is wrong, or the server does not accept this repository. Ask your operator to allow it, and check that the address is exactly the one you were given. |
+| `oidc_required` | A key was used where only GitHub Actions is accepted. |
+| `execution_point_not_allowed` | With a key, only results of `pre-commit`, `commit-msg` and `pre-push` can be sent. |
+| `repository_mismatch`, `source_mismatch` | The repository named is not the one the workflow runs in. Check `origin` and `repository` under `[publish]`. |
+| `invalid_json`, `invalid_document` | The server does not understand the content. Update the command line. |
+| `body_too_large` | The report is too large. Ask your operator for the limit. |
+| `rate_limited` | Too many deliveries. Try again later. |
+| `request_timeout` | It took too long. Run it again. |
+| `invalid_receipt`, `gateway_rejected`, `gateway_error` | An unexpected answer. Try again, then ask your operator. |
+| anything else | A problem inside the server. Give the ID to your operator. |
 
-The [Please Behave Action](#publish-from-github-actions) shows the reason and
-the request ID.
+A message without a reason describes a problem on your side, before anything was
+sent, such as a missing `[publish]` table or `id-token: write`.
 
-| Reason | What it means | What to do |
+## The GitHub Action
+
+[`please-behave/action`](https://github.com/please-behave/action#inputs) installs the
+command line, runs it and sends the result. It works on the runners of GitHub for
+Ubuntu 24.04 and macOS 15, on x64 and ARM64. Its page lists all inputs. The ones used
+in this book are:
+
+| Input | Default | Meaning |
 | --- | --- | --- |
-| `gateway_unreachable` | The CLI got no answer or an unreadable one. The CLI names the cause of a missing answer. | Check the gateway origin, the network and the proxy. A rejected TLS certificate can come from a proxy that inspects TLS. |
-| `unauthorized` | The gateway answered `401`. | Check that the credential is valid and, for GitHub OIDC, that the repository is allowed. |
-| `gateway_rejected` | Any other `4xx` status without a reason from the gateway. | Check the diagnostic and the gateway contract for the status. |
-| `invalid_receipt` | The answer did not pass the receipt validation. | Ask the operator to check that CLI and gateway releases fit together. |
-| `gateway_error` | Any other status without a reason from the gateway. | Retry, and ask the operator to look at the gateway log. |
-| `invalid_json` | The body is not strict JSON. | Update the CLI and rerun. |
-| `invalid_document` | The document violates its schema. | Fix the input that an earlier diagnostic names and update the CLI. |
-| `oidc_required` | An API key was used where GitHub OIDC is required. | [Authenticate with GitHub OIDC](#authenticate-with-github-oidc). |
-| `repository_mismatch` | The repository of the document differs from the verified GitHub OIDC repository. | Publish from the repository that the workflow runs in. |
-| `source_mismatch` | A registered item names a source other than the verified repository. | Register only items of this repository. |
-| `execution_point_not_allowed` | An API-key attestation has no execution points or one that is not allowed. | Use `pre-commit`, `commit-msg` or `pre-push`, or switch to GitHub OIDC. |
-| `request_timeout` | The request deadline expired before the gateway forwarded the request. | Rerun, and ask the operator about the deadline if it repeats. |
-| `body_too_large` | The body exceeds the size limit. | Reduce the size of the report or ask the operator about the limit. |
-| `rate_limited` | The allowance of the sender is exhausted. | Wait and rerun, or spread the deliveries over time. |
-| `ledger_unreachable`, `ledger_timeout`, `ledger_unexpected_response`, `signing_keys_unavailable`, `internal_error` | The gateway, its ledger or the GitHub signing keys failed. | The operator must look. Pass on the request ID. |
+| `version` | none | Version of the command line to install |
+| `install` | `'true'` | `'false'` uses the one that is already there |
+| `sync` | `'false'` | Runs `please sync --yes` first, needed for imports |
+| `run` | `'true'` | `'false'` runs no rules |
+| `execution-point` | `check` | The checkpoint to run |
+| `checks-only` | `'false'` | Leaves out AI reviews |
+| `gateway-url` | none | Sends the result to this address |
+| `publish-required` | `'false'` | Makes a failed delivery fail the step |
+| `register` | `'false'` | Registers versions, targets and policies. A failure always fails the step. |
+| `release-version` | none | Records a release |
+| `deployment-target`, `deployment-repository`, `deployment-version`, `deployment-commit` | none | Record a deployment |
+| `context` | none | Names the variant of a parallel run |
+| `cockpit-links` | `'false'` | Links the summary to the cockpit |
 
-The authoritative tables are the
-[gateway reasons](https://github.com/please-behave/gateway/blob/main/why/contracts/ingest/attestation.md#reasons-for-rejections)
-(`gateway:CON-0001`) and the
-[CLI diagnostic suffix](https://github.com/please-behave/cli/blob/main/why/contracts/release-facts/record.md#diagnostic-suffix)
-(`cli:CON-0015`).
-
-## How the cockpit verifies rule results
-
-The cockpit shows a result as **verified** when the ledger finds a registration
-with the same rule identity, version and digest. Only a verified `PASS` counts
-toward [Rule Set completeness](cockpit/evidence.md#what-verified-means).
-[What verified covers](versioning-rules.md#what-verified-covers) explains what
-the digest holds and why a result can be unverified.
-
-## Publish from GitHub Actions
-
-Use [Please Behave Action v2.0.0 or later](https://github.com/please-behave/action/blob/main/docs/publishing.md)
-with the [GitHub OIDC setup](#authenticate-with-github-oidc). Store the
-gateway origin in the `PLEASE_GATEWAY_URL` secret and pass it to the
-`gateway-url` input. Add this step after checkout in your workflow.
-
-```yaml
-- uses: please-behave/action@<action-commit-sha>
-  with:
-    version: v4.6.0
-    checks-only: 'true'
-    gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
-```
-
-Replace the Action reference with the full commit SHA of the release you use.
-
-To tell apart parallel runs of one execution point, set the optional `context`
-input. The action exports it as `PLEASE_CONTEXT` for the run, the summary and
-`please publish`. Leave it out for a single run. This job reports the
-`release` execution point once for each JDK of a matrix:
-
-```yaml
-jobs:
-  release-candidate:
-    strategy:
-      matrix:
-        jdk: ['17', '21', '25']
-    steps:
-      - uses: please-behave/action@<action-commit-sha>
-        with:
-          version: v4.6.0
-          execution-point: release
-          gateway-url: ${{ secrets.PLEASE_GATEWAY_URL }}
-          context: jdk-${{ matrix.jdk }}
-```
-
-The cockpit lists the three runs as three rows that differ in their
-[context](cockpit/evidence.md#runs). Without a matrix, the same job
-runs without `context`.
-
-The action attempts delivery after a run saves a report, including runs with
-a `FAIL` or `ERROR` verdict. Delivery failures generate a warning and a job
-summary entry. Set `publish-required: 'true'` to make a delivery failure fail
-an otherwise successful action step. An obsolete authentication field is a
-configuration error and fails the step regardless of that setting.
-
-### Link the Job Summary to the cockpit
-
-The Action input `cockpit-links` defaults to `'false'`.
-To opt in, set the GitHub Actions configuration variable `PLEASE_COCKPIT_URL`
-in the repository or its organization. Use an HTTP or HTTPS origin such as
-`https://cockpit.example.org`, without credentials, a path, query or fragment.
-
-> In a public repository, the Job Summary exposes the cockpit address to anyone
-> who opens it, even when the cockpit itself requires sign-in.
-
-In a workflow that calls the Action directly, add these settings to the Action step.
-
-```yaml
-- uses: please-behave/action@<action-commit-sha>
-  env:
-    PLEASE_COCKPIT_URL: ${{ vars.PLEASE_COCKPIT_URL }}
-  with:
-    cockpit-links: 'true'
-```
-
-If your CI calls the repository catalog's `ci-check.yml` or
-`ci-check-private.yml`, set the boolean `cockpit-links: true` under `with`
-on the calling job. The reusable workflow passes the caller's variable to
-the Action only when links are enabled.
-
-The summary links each rule name that has a publishable identity and version.
-A commit link appears when the Action successfully delivers the attestation.
-If the address is missing or invalid, the summary shows a note and omits the
-links. The step outcome stays the same. If you need to sign in, the cockpit
-[returns you to the linked page](cockpit/operate.md#sign-in-and-sessions).
+On other CI systems you can install the command line yourself and run the rules. Their
+results cannot be sent, because the server accepts results of CI only from GitHub
+Actions.

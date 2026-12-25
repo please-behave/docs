@@ -1,35 +1,48 @@
-# Developer or team lead
+# Developer
 
-You build software in one or several repositories, maybe with AI agents writing
-code. You want them to meet what is required and to fix what does not.
+You want your repository to be in order and to know quickly what to do when it is
+not.
 
-| Question | Where the answer is |
+## Your repository is To fix
+
+1. **Open the page of the repository** in the cockpit. The first sentence names
+   the reason.
+2. **Follow the reason.**
+   - *The latest CI run failed:* open the run. It lists each rule that failed and
+     links the CI log, which has the output.
+   - *A Rule Set is not adopted, too old or not passed in full:* see
+     [what to do for each outcome](../cockpit/policies.md#required-now).
+3. **Run the same rules on your machine.** The run page names the command. For CI
+   it is:
+
+   ```sh
+   please run --at check --checks-only
+   ```
+
+4. **Read the output** with `please status --details`, fix the cause and push.
+   The state changes when the next CI run of the main branch arrives.
+
+You changed nothing and it still turned red? A requirement may have started, a
+waiver may have ended or a tool may have changed. **History** on the page of the
+repository shows the day, and
+[When something looks wrong](../guides/when-something-looks-wrong.md) has the
+other cases.
+
+## Other things you want to do
+
+| You want to | Where |
 | --- | --- |
-| Is everything of mine fine? | [Overview](../cockpit/overview.md), with the scope [**My repositories**](../cockpit.md#scope-period-and-refresh). |
-| Which rule failed, on which commit? | [Repository page](../cockpit/repositories.md#checks), then the [run page](../cockpit/evidence.md#the-run-page). |
-| What does the rule ask for, and why? | [Rule page](../cockpit/rules.md#a-rule-page). |
-| How do I run the same check locally? | [Running rules](../running-rules.md). |
-| Is it a violation, or could the check not run? | [Failed and Could not run](../cockpit/rules.md#the-list). |
-| CI is green, so why is my repository To fix? | [Frequent questions](../faq.md#why-is-my-repository-to-fix-although-ci-is-green). |
-| Why does a result not count? | [Unverified results](../versioning-rules.md#why-a-result-shows-as-unverified). |
-| What will be required, and am I ready? | [Requirements of a repository](../cockpit/repositories.md#requirements). |
-| Can I try a new Rule Set before merging it? | [Roll out a policy](../governance-policies.md#roll-out-a-policy), step 2. |
-| How do I ask for an exception? | [Request a waiver](../governance-policies.md#request-review-and-retire-a-waiver). |
-| Why is my repository lenient or ignored? | [Monitoring modes](../cockpit/repositories.md#monitoring-modes). |
-| CI ran, but nothing shows up. Why? | [Diagnose a failed delivery](../cli.md#diagnose-a-failed-delivery). |
-| Which commits went out without local checks? | [Local checks](../cockpit/repositories.md#local-checks). |
-| Is the commit I release fully evidenced? | [Commit page](../cockpit/evidence.md#the-commit-page). |
+| bring a new repository into the cockpit | [Connect a repository](../guides/connect-a-repository.md) |
+| know why a rule exists | [The page of the rule](../cockpit/rules.md#a-rule) |
+| know whether a rule was violated or could not run | [Failed or could not run](../cockpit/rules.md#failed-or-could-not-run) |
+| see what will be required and whether you are ready | [Upcoming requirements](../cockpit/repositories.md#requirements) |
+| try a new Rule Set or version first | [Try it in a pull request](../guides/share-rules.md#try-it-in-a-pull-request) |
+| ask for more time or an exception | [Grant an exemption](../guides/grant-an-exemption.md) |
+| add a rule for this repository only | [Write rules](../guides/write-rules.md) |
+| record what you release and deploy | [Record releases and deployments](../guides/record-releases-and-deployments.md) |
 
-## Not answered by Please Behave
+## What you will not find
 
-- The output of a failing rule is in the CI log or your terminal, not in the
-  cockpit.
-- Which team is responsible is not recorded; see the repository's CODEOWNERS
-  file.
-
-## Your first day
-
-1. [Run the rules](../getting-started.md) in one of your repositories.
-2. Install the [Git hooks](../git-hooks.md).
-3. Sign in to the cockpit and open your [repository page](../cockpit/repositories.md#the-repository-page).
-4. Read **Upcoming requirements** there.
+- The output of a rule is not in the cockpit. It is in the CI log or in your
+  terminal.
+- Nobody is notified when a state changes. A failing CI job is your signal.

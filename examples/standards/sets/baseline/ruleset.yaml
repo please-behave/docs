@@ -1,0 +1,11 @@
+purpose: Give every repository the documents that readers and users rely on.
+audience: Every repository of example-org.
+commonality: Each rule asks for a document that a repository needs whatever language it uses.
+rules:
+  - rule: repository-readme
+    role: Makes sure that a reader finds an introduction.
+  - rule: repository-changelog
+    role: Makes sure that a user finds out what changed.
+admission:
+  - The rule applies to every repository, whatever it contains.
+execution_points: Before the push for a fast answer, and in CI because only CI runs count for a requirement.

@@ -1,91 +1,95 @@
 # Repositories
 
-**How is each repository doing, and why?**
+This area answers how one repository is doing and why, today and on a past day.
 
-## Find a repository
+## Find repositories
 
-The list shows every repository you can see, with its state, the reason, the
-time of the latest CI run and its monitoring mode. Switch to the delivery view
-for the latest release and deployment. Search by name, or use a preset: **All**,
-**To fix**, **Not checked**, **Never set up**, **In order**, **Exempt** or
-**Archived**. Archived repositories are hidden otherwise and count nowhere.
+The list shows each repository with its state, the reason and its latest CI run.
+Presets answer the usual questions, for example **To fix**, **Never set up**,
+**Waived** or **Nothing required**. The last one holds the repositories of which
+no policy requires anything, now or later.
 
-## The repository page
+Switch to **Delivery** to see what each repository released and deployed last.
+**Latest commit, if released** says there how many required Rule Sets the newest
+commit meets today.
 
-The page starts with a verdict: the state and why. Below it, the monitoring mode
-is stated. It links to the repository on GitHub and, when one exists, to its
-CODEOWNERS file, which the cockpit does not read. Four sections follow.
+Archived repositories are left out of all counts. The preset **Archived** lists
+them.
+
+## The page of a repository
+
+The first sentence gives the state and its reason. The page then answers which
+classes the repository belongs to, which CI run it is judged on, and what follows
+from it.
 
 ### Requirements
 
-What must this repository meet? The section names the classes of each policy
-that select it and the CI run it is judged on. **Required now** shows each
-required Rule Set with the reason, for example *Version too old*, *Not adopted*
-or *Not passed in full*, since when, and the policy that requires it. Met ones
-are folded. **Upcoming requirements** shows what starts when and whether the
-repository is **Ready**. The outcomes are explained in
-[Governance policies](../governance-policies.md#outcomes).
+*What must this repository meet?* Each required Rule Set is listed as not met,
+waived or met, with the reason and since when. The
+[outcomes](policies.md#required-now) are explained with the policies.
+
+**Upcoming** shows what starts later and whether the repository is **Ready**. If
+it is not, the page names what is missing. Within 30 days of the date it says
+**At risk**.
 
 ### Checks
 
-What is checked here? You see the latest run per checkpoint, such as pre-push
-or CI, the ten newest runs, the Rule Sets that passed in full in the latest CI
-run and the repository's own rules, which count for no requirement. A failing
-local run next to a passing CI run does not change the state.
+*What is checked here?* You see the latest run for each checkpoint, the latest
+runs, and the repository's own rules. These belong to no shared Rule Set and
+count for no requirement. When they fail in CI, the CI run fails, and that does
+count. A failing local run changes nothing.
 
 ### Delivery
 
-What shipped? The newest [releases](../recording-releases.md) and what is
-[deployed](../recording-deployments.md) on each target.
+*What was shipped?* The latest releases and what is deployed where.
 
 ### History
 
-Since when does it fail, and was it ever fine? A timeline shows the state and
-each requirement over the period. A list of monitoring changes says who changed
-what, and why. **Export for a period** opens the
-[statement](statement.md) for this repository.
+*Since when is it failing, and was it ever fine?* A time line shows the state,
+each requirement and the dates on which requirements started. Changes of the
+monitoring mode are listed with who made them and why.
 
-## Monitoring modes
+## Change how a repository is monitored
 
-Not every repository fits the normal rules, for example one that only holds a
-profile page. An administrator of the repository can select
-**Change monitoring** on its page.
+An administrator of the repository can choose **Change monitoring** on its page.
 
 | Mode | Effect |
 | --- | --- |
-| **Full** | The default. Every finding counts. |
-| **Lenient** | An unchecked latest commit is no finding. Unmet requirements and failed runs still count. |
-| **Ignored** | The repository is **Exempt** and the overview does not count it. Its runs stay visible. |
+| **Full** | Everything counts. This is the default. |
+| **Lenient** | A latest commit without a CI run is no problem. Failed runs and unmet requirements still count. |
+| **Ignored** | The repository is **Exempt** and left out of the Overview. Its runs stay visible. |
 
-**Lenient** and **Ignored** need a reason. The page shows who set it and when.
-For an exception that ends on a date, use a
-[waiver](../governance-policies.md#waivers) instead.
+Lenient and Ignored need a reason. They have no end date, so they stay until
+somebody changes them. [Grant an exemption](../guides/grant-an-exemption.md)
+helps to choose between a mode and a waiver.
 
 ## Look at a past day
 
-In **History**, choose **Show as of** to see the repository at the end of an
-earlier day (UTC): its state, what was required then, the monitoring mode and
-the CI run in force. Checks and delivery are shown for today only. Which version
-of a Rule Set was in use on a past day is not recorded.
+- **One repository:** choose **Show as of** in its history. The page shows the
+  state, the requirements, the monitoring mode and the CI run in force at the end
+  of that day. Checks and Delivery are shown for today only.
+- **All repositories:** select a day in the chart *Repositories by state* on the
+  Overview. The list shows the state of each repository on that day and today.
+
+Which version of a Rule Set a repository used on a past day is not recorded.
 
 ## Local checks
 
-**Do local checks run before a push, and what do they cost?** Open
-**Local checks** from the repository list, the overview or a repository page.
+This page answers whether rules run before a push and how often they have to run
+again. The list of repositories and the Overview link to it.
 
-- **Local checks before push:** the share of checked commits that have a local
-  run linked to them, over time and per repository.
-- **Local reruns:** how often a commit needed another run after one that did not
-  pass, and which rules caused this most.
-- **By reporter:** for one repository, shown to people who can push to it.
+- **Local checks before push** is the share of commits checked in CI that also
+  have a local run.
+- **Local reruns** counts further local runs of a commit after one that did not
+  pass, and names the rules that caused most of them.
+- For a single repository, people who can push to it also see the numbers by
+  reporter.
 
-A commit without a linked run is a gap in the record, not proof that someone
-skipped a hook. Known causes:
+A commit without a local run is a gap and no proof that somebody skipped a hook.
+Known causes are:
 
-- The command line that made the commit is older than push records.
-- The Git hooks were not installed in that clone.
-- The push record or the runs did not reach the ledger.
-- The platform created the commit, such as a squash or merge commit.
-- The push record was truncated.
-
-See [how hook runs are linked to commits](../git-hooks.md#link-hook-runs-to-a-commit).
+- the clone has no hooks installed, or an old command line
+- the hooks do not send their results
+- the delivery failed
+- the commit was made on GitHub, such as a squash or merge commit
+- the push held more commits than one report can list

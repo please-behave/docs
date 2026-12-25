@@ -76,7 +76,7 @@ of each active repository in scope for `.github/CODEOWNERS`, `CODEOWNERS`,
 and `docs/CODEOWNERS` in that order.
 It reads only GitHub object IDs and reports the first matching path to the
 ledger. The cockpit uses that path for the
-[CODEOWNERS link on the repository page](cockpit/repositories.md#the-repository-page).
+[CODEOWNERS link on the repository page](cockpit/repositories.md#the-page-of-a-repository).
 
 The same **Contents** (read) permission used for reading refs and commits
 covers these lookups.
@@ -86,7 +86,7 @@ See the [collector CODEOWNERS requirement](https://github.com/please-behave/gith
 
 For every `owner/*` scope the collector also reads the owners of the
 organization. They are the organization administrators who
-[bind governance policies](governance-policies.md#organization-administrators)
+[bind governance policies](cockpit/access.md#who-may-change-what)
 in the cockpit. For a personal account the account itself is the only
 administrator.
 
@@ -102,7 +102,7 @@ owners at the [access interval](#configure-the-collector).
 
 For every `owner/*` scope of an organization the collector also reads the
 custom property values of its repositories. Policy classes of type
-[`attribute`](governance-policies.md#which-repositories-a-class-selects)
+[`attribute`](guides/make-rules-mandatory.md#choose-the-repositories)
 select repositories by them. A personal account has no custom properties.
 
 Reading them needs the organization permission **Custom properties** (read)

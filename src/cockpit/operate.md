@@ -32,7 +32,7 @@ start without the settings above.
 Sign-in asks GitHub for no permissions beyond your identity. A session lasts
 eight hours. Opening a cockpit link without a session returns you to that page
 after you sign in, also for links in the
-[GitHub Job Summary](../cli.md#link-the-job-summary-to-the-cockpit).
+[GitHub Job Summary](../guides/connect-a-repository.md#link-ci-to-the-cockpit).
 **Sign out** clears the session in your browser.
 
 ## Who sees what
@@ -58,7 +58,7 @@ collaborators.
   and Rule Sets are visible to everyone, but their usage only counts
   repositories you see.
 - **Changes:** Only an administrator of a repository can change its
-  [monitoring mode](repositories.md#monitoring-modes), and only an organization
+  [monitoring mode](repositories.md#change-how-a-repository-is-monitored), and only an organization
   administrator can [bind a policy](policies.md#bind-a-policy).
 
 Access changes reach the cockpit with a delay. Granting or revoking access takes
@@ -87,4 +87,4 @@ milliseconds, with the run. The field is optional: a result without it has an
 unknown duration. The gateway accepts values from 0 to 86,400,000 and forwards
 them unchanged, and the ledger stores them and aggregates them per rule. The
 cockpit does not show durations yet. See
-[Publish a report](../cli.md#publish-a-report).
+[Publish a report](../cli.md#options-for-the-server).

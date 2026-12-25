@@ -1,38 +1,53 @@
 # Summary
 
-- [Start](overview.md)
+# Start
+
+- [What Please Behave is](overview.md)
 - [Get started](getting-started.md)
-- [Find your way](find-your-way.md)
-  - [Developer or team lead](find-your-way/developer.md)
-  - [Governance owner](find-your-way/governance-owner.md)
-  - [Rule author](find-your-way/rule-author.md)
-  - [Auditor](find-your-way/auditor.md)
-  - [Release approver](find-your-way/release-approver.md)
-  - [Operator](find-your-way/operator.md)
-- [How it works](how-it-works.md)
-- [Frequent questions](faq.md)
-- [Components]()
-  - [CLI](cli.md)
-    - [Configuration](configuration.md)
-    - [Running rules](running-rules.md)
-    - [Register rule and Rule Set versions](registering-rules.md)
-    - [Version rules and understand verification](versioning-rules.md)
-    - [Governance policies](governance-policies.md)
-    - [Record releases](recording-releases.md)
-    - [Record deployments](recording-deployments.md)
-    - [Git hooks](git-hooks.md)
-    - [Adapters](adapters.md)
-    - [External Rule Sets](external-rule-sets.md)
-  - [Gateway](gateway.md)
-  - [Ledger](ledger.md)
-  - [GitHub collector](github-collector.md)
-  - [Cockpit](cockpit.md)
-    - [Overview](cockpit/overview.md)
-    - [Repositories](cockpit/repositories.md)
-    - [Policies](cockpit/policies.md)
-    - [Rules](cockpit/rules.md)
-    - [Evidence](cockpit/evidence.md)
-    - [Statement for a period](cockpit/statement.md)
-    - [Operate the cockpit](cockpit/operate.md)
-  - [Logs](logs.md)
+- [What you can rely on](evidence.md)
+
+# Your role
+
+- [Governance owner](find-your-way/governance-owner.md)
+- [Developer](find-your-way/developer.md)
+- [Team lead](find-your-way/team-lead.md)
+- [Rule author](find-your-way/rule-author.md)
+- [Auditor](find-your-way/auditor.md)
+- [Release approver](find-your-way/release-approver.md)
+
+# The cockpit
+
+- [Read the cockpit](cockpit.md)
+- [Repositories](cockpit/repositories.md)
+- [Policies](cockpit/policies.md)
+- [Rules](cockpit/rules.md)
+- [Runs, releases and deployments](cockpit/evidence.md)
+- [Statement for a period](cockpit/statement.md)
+- [Who sees and may change what](cockpit/access.md)
+
+# Guides
+
+- [Connect a repository](guides/connect-a-repository.md)
+- [Write rules](guides/write-rules.md)
+- [Let AI review](guides/let-ai-review.md)
+- [Share rules](guides/share-rules.md)
+- [Make rules mandatory](guides/make-rules-mandatory.md)
+- [Grant an exemption](guides/grant-an-exemption.md)
+- [Record releases and deployments](guides/record-releases-and-deployments.md)
+- [When something looks wrong](guides/when-something-looks-wrong.md)
+
+# Reference
+
+- [Command line](cli.md)
+- [Files](configuration.md)
+- [Words](words.md)
+
+# Operation
+
+- [Operator](find-your-way/operator.md)
+- [Gateway](gateway.md)
+- [Ledger](ledger.md)
+- [GitHub collector](github-collector.md)
+- [Operate the cockpit](cockpit/operate.md)
+- [Logs](logs.md)
 - [Docker Compose example](example-setup.md)
