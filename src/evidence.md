@@ -101,8 +101,8 @@ verified pass. These cases are less obvious:
 
 A run that never arrived leaves a gap, and the gap does not say why. CI may not
 have run, or the delivery failed. An automatic delivery from a Git hook is tried
-once and never repeated. A gap is shown as a gap, for example as **Not
-checked**, and never as a pass.
+once and never repeated. The cockpit shows it, for example as **Not
+checked**, and does not count it as a pass.
 
 ## How long it is kept
 

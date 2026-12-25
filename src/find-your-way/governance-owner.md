@@ -35,6 +35,6 @@ are reviewed in Git, and you watch the result in the cockpit.
 ## What you will not find
 
 - A policy cannot be tried out as a draft. A date in the future is the preview.
-- A policy stops no push, release or deployment. It makes a gap visible.
+- A policy stops no push, release or deployment.
 - Waivers are not requested or approved in the cockpit. This happens in the pull
   request that changes the policy.

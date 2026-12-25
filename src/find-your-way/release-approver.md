@@ -1,7 +1,7 @@
 # Release approver
 
 You decide whether a version may go out. The cockpit shows what is evidenced for
-exactly this version. The decision stays with you.
+exactly this version.
 
 ## Before the release
 

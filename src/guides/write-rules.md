@@ -112,7 +112,7 @@ when you [share rules](share-rules.md).
 ## Write it so that others accept it
 
 - **One expectation for each rule.** Then its name tells what is wrong.
-- **A rule rests on a decision** the team has made. It does not replace one.
+- **Agree on it in the team first.** A rule only enforces a decision.
 - **Look at what already runs.** Call the linter or the test tool you have, instead
   of repeating its work.
 - **Prefer a check to a review.** A check is faster, costs nothing and gives the

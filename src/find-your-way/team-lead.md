@@ -1,6 +1,6 @@
 # Team lead
 
-You answer for several repositories. You want to see at a glance which ones need
+You answer for several repositories. You want to see which ones need
 work, and what is coming.
 
 ## Once a week

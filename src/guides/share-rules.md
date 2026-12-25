@@ -144,8 +144,8 @@ please run --at check
 
 - `path` is the directory of the set, and `ref` a tag, a commit or a branch. Take
   a tag or a commit. With a branch your rules change without a change of yours.
-- **Trust is a decision.** Imported rules are programs that run with your rights.
-  Look at them first. Trust covers the whole repository in every version. It is
+- **Look at imported rules before you trust them.** They are programs that run with
+  your rights. Trust covers the whole repository in every version. It is
   stored for your user account, so everybody does this once on each machine.
 - `please sync` downloads the set. After that, runs work without a network. After
   a pull that changed an import, run `please sync` again.

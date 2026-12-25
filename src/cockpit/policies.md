@@ -40,7 +40,7 @@ Here are the requirements with a later date, and how many repositories are
 today. An announced requirement never counts against anybody before its date.
 
 Nobody runs a Rule Set on trial for you. A repository that does not use it yet is
-simply not ready, and finds out what is missing when it
+not ready, and finds out what is missing when it
 [tries it in a pull request](../guides/share-rules.md#try-it-in-a-pull-request).
 
 ## Exemptions
