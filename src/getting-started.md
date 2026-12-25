@@ -41,7 +41,7 @@ please run
 ```text
 [1/1] PASS    · always-ok — Example deterministic pass · 0.1 s
 Progress: 1/1 completed · 0 running
-PASS · 1 rules · 0.8 s · report 1
+PASS · 1 rule · 0.8 s · report 1
 ```
 
 ## Write a rule of your own

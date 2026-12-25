@@ -74,7 +74,7 @@ A checkpoint without rules passes.
 | Code | Meaning |
 | --- | --- |
 | 0 | Success. For `please run`: all required rules passed. |
-| 1 | A rule failed, or `please status` found a report that is out of date. |
+| 1 | A rule failed, `please status` found a report that is out of date, or `please register` found invalid content in a file. |
 | 2 | An error: a wrong file or option, a rule that could not run, a missing trust or confirmation, a failed delivery. |
 | 3 | `please status` was asked for a report that does not exist. |
 
