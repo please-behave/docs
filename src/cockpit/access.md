@@ -39,7 +39,8 @@ operator chose another interval, and a session that is open keeps running until 
 ends. If the server cannot read the rights for 24 hours, they no longer count and
 nobody sees the repository until it can.
 
-If you need access sooner, ask your operator.
+If you need access sooner, ask your operator, who finds the details in
+[Connect GitHub](https://github.com/please-behave/platform/blob/main/docs/connect-github.md).
 
 ## Which repositories appear
 

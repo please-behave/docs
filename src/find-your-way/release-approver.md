@@ -28,10 +28,11 @@ The page names each requirement that was not met. Take the step that fits:
 
 | The page says | Step |
 | --- | --- |
-| **Not knowable**, no CI run is recorded for the commit | Run CI again for that commit. In GitHub, open the workflow run of the commit and choose *Re-run all jobs*. |
+| **Not knowable**, no CI run is recorded for the commit | Run CI again for that commit. In GitHub, open the workflow run of the commit and choose *Re-run all jobs*. Then do the same for the newest commit, because [the last run to arrive decides](../evidence.md#only-ci-runs-count) the state of the repository. |
 | **Not passed in full**, and a rule failed | Fix the cause. This gives a new commit and needs a new version. |
-| **Not passed in full**, and a rule could not run | Remove the obstacle and run CI again for the same commit. |
+| **Not passed in full**, and a rule could not run | Remove the obstacle and run CI again as above. |
 | **Not passed in full**, and a rule is unverified because it is not registered | Ask the owner of the Rule Set to [register the version](../guides/share-rules.md#register-the-versions). No new run is needed. |
+| **Not passed in full**, and a rule is unverified because its files differ | [Use the registered rule unchanged](../evidence.md#what-verified-means). This gives a new commit and needs a new version. |
 | **Version too old** or **Not adopted** | Raise or import the Rule Set. This gives a new commit and needs a new version. |
 | The requirement does not fit this repository | Ask for a [waiver](../guides/grant-an-exemption.md). It counts for releases from the day it takes effect. |
 

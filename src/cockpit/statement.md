@@ -38,7 +38,8 @@ the number of repositories.
   the same period. State whose access was used.
 - **It uses the repositories, names and registered rules of today**, also for a
   past day.
-- **A set without an organization** lists in the section on what was not met only
-  the Rule Sets not passed in full.
+- **If you choose no organization and no single repository**, the section on what
+  was not met leaves out Rule Sets that were missing or too old, and gaps without
+  a CI run.
 - **A history may begin inside the period.** The section then names the day.
 - **Local runs count for nothing** in it, and the output of rules is not held.

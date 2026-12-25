@@ -43,7 +43,8 @@ closes that gap.
 
 The latest CI run decides, which is the one that arrived last. This is why the
 [workflow in this book](guides/connect-a-repository.md#run-the-rules-in-ci)
-sends results from the main branch only.
+sends results from the main branch only. If somebody runs CI again for an older
+commit, that result decides until the next run arrives.
 
 ## Checks and AI reviews
 
@@ -88,7 +89,7 @@ verified pass. These cases are less obvious:
 
 - An advisory review that fails does not block CI, but the set is not passed in
   full.
-- A rule that is switched off in the set still counts, so it can never be passed.
+- A rule that the authors switched off in the set counts nowhere.
 - **A rule with file triggers that did not run counts as passed, whatever the
   reason.** Usually no changed file concerned it. But the server cannot tell this
   apart from a review left out with `--checks-only` or a rule skipped after

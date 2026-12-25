@@ -53,8 +53,8 @@ older report.
 | `please record release` | `--gateway-url`, `--version`, and `--commit` if it is not the current one |
 | `please record deployment` | `--gateway-url`, `--target`, `--repository`, and either `--version` or `--commit` |
 
-These commands work only in GitHub Actions, in a job with `id-token: write`. Commits
-are given with their full ID.
+Sending with these commands works only in GitHub Actions, in a job with
+`id-token: write`. Commits are given with their full ID.
 
 ## Results
 
@@ -146,6 +146,7 @@ The message ends with a reason and, if the server answered, with an ID:
 | `execution_point_not_allowed` | With a key, only results of `pre-commit`, `commit-msg` and `pre-push` can be sent. |
 | `repository_mismatch`, `source_mismatch` | The repository named is not the one the workflow runs in. Check `origin` and `repository` under `[publish]`. |
 | `invalid_json`, `invalid_document` | The server does not understand the content. Update the command line. |
+| `release_conflict`, `target_unregistered` | See [When recording fails](guides/record-releases-and-deployments.md#when-recording-fails). |
 | `body_too_large` | The report is too large. Ask your operator for the limit. |
 | `rate_limited` | Too many deliveries. Try again later. |
 | `request_timeout` | It took too long. Run it again. |

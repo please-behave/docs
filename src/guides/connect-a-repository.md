@@ -14,6 +14,9 @@ for three things:
 3. What is the address for results? It looks like `https://gateway.example.org`
    and differs from the address of the cockpit.
 
+Operators find the settings behind these questions in
+[Admit senders](https://github.com/please-behave/platform/blob/main/docs/admit-senders.md).
+
 ## Tell Please Behave that it may send
 
 Add an empty table at the end of `.please/config.toml`:
@@ -78,7 +81,7 @@ This is optional. It lets the cockpit show whether rules run
 [before a push](../cockpit/repositories.md#local-checks). Local results never
 count for a requirement.
 
-1. Name the Git hooks that send, in `.please/config.toml`:
+1. Name the Git hooks that send, in the table `[publish]` that you added above:
 
    ```toml
    [publish]

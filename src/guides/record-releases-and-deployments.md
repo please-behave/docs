@@ -75,7 +75,8 @@ A failure leaves a warning in the summary of the job, and the job passes. Add
 The verdict in the cockpit stops nothing. If a rule must hold before a release is
 published, run it in the release workflow:
 
-1. Declare a checkpoint in `.please/config.toml`:
+1. Declare a checkpoint in `.please/config.toml`. If the file already has the
+   table `[execution_points]`, change it there:
 
    ```toml
    [execution_points]

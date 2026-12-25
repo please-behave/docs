@@ -23,7 +23,8 @@ soon and what applied on a past day.
 
 A repository can start with the command line alone. The cockpit, mandatory rules
 and everything that looks across repositories need a server that your
-organization runs.
+organization runs: four containers and a PostgreSQL database. This book calls
+whoever runs it your *operator*.
 
 ## What it does not do
 
@@ -42,8 +43,8 @@ organization runs.
 ## What it depends on
 
 The cockpit depends on **GitHub**: its list of repositories, the sign-in and the
-rights of each person come from there, and only GitHub Actions can send results
-that count for a requirement.
+rights of each person come from there, and only results from GitHub Actions
+count for mandatory rules.
 
 | Works without GitHub and without a server | Needs GitHub and a server |
 | --- | --- |

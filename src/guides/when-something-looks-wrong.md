@@ -31,6 +31,7 @@ Open **History** on the page of the repository and find the day.
 
 - A requirement came into force, or a waiver ended.
 - A tool that a rule uses was updated, or a service was not available. Run CI again.
+- Somebody ran CI again for an older commit. Run it again for the newest one.
 - The latest commit has had no CI run. The state is then **Not checked**.
 
 ## A result is unverified
@@ -43,7 +44,10 @@ owner of the Rule Set has to act, in most cases.
 - You have no [access](../cockpit/access.md#who-sees-a-repository) to it on GitHub,
   or you got it only hours ago.
 - Its organization is not [among those configured](../cockpit/access.md#which-repositories-appear).
-- The scope at the top is narrowed, or the repository is archived.
+- The scope at the top is narrowed, or the repository is archived. **My
+  repositories** is empty if you can push to none.
+- Everything is missing, also for others. Tell your operator: the server may have
+  lost its connection to GitHub.
 
 ## Numbers differ between two people
 
