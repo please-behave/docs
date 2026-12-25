@@ -34,6 +34,7 @@ read-only for you, and what you see depends on your
 
 ## What you will not find
 
-- The version of a Rule Set that a repository used on a past day.
+- The version of a Rule Set that a repository used between two CI runs. The CI run in
+  force on a past day names the one it used then.
 - Approvals and sign-offs of releases. Look in your ticket or release system.
 - The output of rules. It is in the CI log for as long as the CI system keeps it.

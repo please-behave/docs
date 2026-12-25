@@ -48,7 +48,11 @@ What the workflow does:
   sending. There is no key to store.
 - Rules run for pull requests and for the main branch, but **only the main branch
   sends its result**. The run that arrives last decides the state of the
-  repository, so an unfinished pull request must not send one.
+  repository, so an unfinished pull request must not send one. To see results of
+  pull requests in the cockpit too, run them in a job of their own at a
+  [custom checkpoint](../configuration.md#project-settings) such as `pull-request`,
+  which the rules also name in `run_at`. They appear among the
+  [runs](../cockpit/evidence.md#runs) and never decide the state of the repository.
 - `checks-only` leaves out AI reviews. [Let AI review](let-ai-review.md#in-ci)
   shows how to run them.
 - A failing rule fails the job. A failed delivery only leaves a warning in the

@@ -71,7 +71,8 @@ helps to choose between a mode and a waiver.
 - **All repositories:** select a day in the chart *Repositories by state* on the
   Overview. The list shows the state of each repository on that day and today.
 
-Which version of a Rule Set a repository used on a past day is not recorded.
+To learn which version of a Rule Set the repository used on that day, open the CI run
+that the page names. What it used between two CI runs is not known.
 
 ## Local checks
 

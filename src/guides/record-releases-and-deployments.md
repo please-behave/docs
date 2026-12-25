@@ -83,6 +83,8 @@ published, run it in the release workflow:
    custom = ["release"]
    ```
 
+   If the file already has this table, change `custom` there.
+
 2. Add `release` to the `run_at` of the rules that must hold.
 3. Run them before the step that publishes:
 
