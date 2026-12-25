@@ -68,14 +68,18 @@ Binding puts a policy into effect for an organization. Only an
 [administrator of the organization](access.md#who-may-change-what) can do it.
 
 1. Choose **Bind policy**.
-2. Enter the repository of the policy by its name within the organization, the
-   branch and the folder. `.` stands for the root of the repository.
+2. Enter the repository of the policy, the branch and the folder. `.` stands for the
+   root of the repository. The name alone means a repository of this organization. For
+   another organization, enter `organization/repository`.
 3. Confirm.
 
 **Unbind** ends it. The dialog says first how many requirements stop applying.
 The history and older statements keep what applied until then.
 
-In the cockpit an organization can bind only policies from its own repositories.
+Several organizations can bind the same policy, for example the companies of a group.
+Binding gives nobody access to a repository. People who cannot see the repository of the
+policy on GitHub still see what it requires, but not its file and its registered states.
+Give them read access to it, so that they can look up and discuss the policy.
 
 ## Look at a past day
 
