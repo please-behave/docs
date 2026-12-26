@@ -15,7 +15,7 @@ ran. Look at the summary of the CI job.
 | Nothing suspicious | Check that the last step of the workflow ran and has `gateway-url`. |
 
 Then run the workflow again. A result that was not delivered is not sent later by
-itself.
+itself. One that the server [accepted for later](#the-server-cannot-be-reached) is.
 
 ## The repository is To fix, but CI is green
 
@@ -77,6 +77,11 @@ runs the rule, and the cockpit shows a commit without a local run.
 Rules and hooks work as usual, and a hook only warns. CI passes with a warning unless
 `publish-required` is set. Run the CI of the newest commit again when the server is
 back.
+
+**From platform-2:** during a short outage of a part of the server, it accepts results
+and stores them later. The command line then prints `The gateway passes it on to the
+ledger later`. There is nothing to do. If such a result is still missing after an
+hour, run CI again.
 
 ## I have no access, or I cannot change something
 
