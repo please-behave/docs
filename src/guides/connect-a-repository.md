@@ -79,7 +79,11 @@ count for a requirement.
    ```toml
    [publish]
    run_at = ["pre-commit", "commit-msg", "pre-push"]
+   retry_seconds = 60
    ```
+
+   With `retry_seconds` the command line repeats for up to a minute what the server
+   did not take, for example while it is being updated. This also applies in CI.
 
 2. Run `please sync`. It may add the hooks `post-commit`, `post-merge` and
    `post-rewrite`. They note which run belongs to which commit and never block.
@@ -91,8 +95,8 @@ count for a requirement.
    export PLEASE_GATEWAY_KEY=...
    ```
 
-A hook tries once to send. If this fails it prints a warning, the push goes on and
-the result is not sent later.
+If a hook cannot send within that time it prints a warning, the push goes on and the
+result is not sent later.
 
 ## Link CI to the cockpit
 

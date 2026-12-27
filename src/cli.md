@@ -129,6 +129,7 @@ more hooks note which run belongs to which commit. This stays right after an ame
 rebase or a squash on your machine. It is lost after a cherry-pick, or a squash or
 rebase merge on GitHub. At the push one report names the commits that go out, 100 at
 most. Each delivery waits at most 30 seconds.
+[`publish.retry_seconds`](configuration.md#publish) repeats what the server did not take.
 
 ## When a delivery fails
 

@@ -56,6 +56,7 @@ the same name, or the file is rejected with `duplicate key`.
 | --- | --- | --- |
 | `publish.run_at` | `[]` | Git hooks that send their result: `pre-commit`, `commit-msg`, `pre-push` |
 | `publish.repository` | from `origin` | Name of the repository, such as `github.com/example-org/shop`, at most 2048 characters |
+| `publish.retry_seconds` | `0` | Seconds for which a command repeats deliveries that the server did not take, 0 to 240. `0` tries once. |
 
 ### Targets
 
