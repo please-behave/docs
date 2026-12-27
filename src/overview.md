@@ -69,8 +69,8 @@ not signed or notarized.
 | judge whether a version meets what is required | [Release approver](find-your-way/release-approver.md) |
 | run the server | [Platform repository](https://github.com/please-behave/platform) |
 
-This book describes the newest state of the platform. Where something changed
-between two states, a note in that section says so, for example "From platform-2".
+This book describes the newest [platform version](https://github.com/please-behave/platform/blob/main/docs/versions.md).
+Where something changed, a note in that section says so, for example "From platform 1.1.0".
 
 ## License and commercial use
 
