@@ -26,7 +26,7 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           experimental: true
-          version: 2026.12.18
+          version: 2026.12.19
       - name: Run the offline example test
         run: sh tests/rule-examples.sh
       - name: Fetch the schemas of the pinned CLI
